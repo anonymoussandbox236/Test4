@@ -1,0 +1,2459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FAA NAS &amp; Onsite Comms Advisor Training Guide</title>
+<style>
+  :root {
+    --bg: #080e1a;
+    --panel: #101827;
+    --card: #1a2436;
+    --border: #2e3d54;
+    --sky: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --purple: #a78bfa;
+    --rose: #fb7185;
+    --teal: #2dd4bf;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 14px;
+    background: var(--bg);
+    color: #f8fafc;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .app {
+    max-width: 1620px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 19px;
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: #e2e8f0;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  button:hover {
+    border-color: var(--sky);
+    color: #fff;
+  }
+  button.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: var(--sky);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 2.25fr) minmax(330px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+  .stage-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .canvas-scroller {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid #1e293b;
+    background: #0b1221;
+  }
+  canvas#simCanvas {
+    width: 100%;
+    min-width: 780px;
+    height: auto;
+    background: #0b1221;
+    display: block;
+    cursor: pointer;
+  }
+  .filter-bar {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: #0b1221;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .filter-bar.visible { display: flex; }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .flt-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .inspector {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .insp-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .inspector h2 { margin: 0; font-size: 16px; color: var(--sky); }
+  .badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.16);
+    color: var(--sky);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .clear-flow-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    border-radius: 6px;
+    background: rgba(251, 113, 133, 0.14);
+    border-color: rgba(251, 113, 133, 0.4);
+    color: #fda4af;
+    display: none;
+  }
+  .clear-flow-btn.visible { display: inline-block; }
+
+  .flow-pipeline {
+    background: #0b1221;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .flow-pipeline.visible { display: flex; }
+  .flow-pipeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .flow-pipeline-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .duplex-pill {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: var(--emerald);
+    display: none;
+  }
+  .duplex-pill.visible { display: inline-block; }
+
+  .pipeline-track {
+    display: grid;
+    grid-template-columns: 1fr 28px auto 28px 1fr;
+    align-items: center;
+    gap: 4px;
+  }
+  .pipe-node {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    text-align: center;
+    color: #e2e8f0;
+    line-height: 1.25;
+  }
+  .pipe-node.core {
+    border-width: 1.5px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .pipe-wire {
+    height: 4px;
+    background: #334155;
+    border-radius: 99px;
+    position: relative;
+    overflow: hidden;
+  }
+  .pipe-pulse {
+    position: absolute;
+    top: -1px;
+    left: -10px;
+    width: 10px;
+    height: 6px;
+    border-radius: 99px;
+    animation: pulseMove 1.3s linear infinite;
+  }
+  .pipe-wire.delay .pipe-pulse { animation-delay: 0.65s; }
+  .pipe-pulse-rev {
+    position: absolute;
+    top: -1px;
+    right: -10px;
+    width: 10px;
+    height: 6px;
+    border-radius: 99px;
+    display: none;
+    animation: pulseMoveRev 1.3s linear infinite;
+  }
+  .pipe-wire.duplex .pipe-pulse-rev { display: block; }
+  @keyframes pulseMove {
+    0% { left: -10px; opacity: 0.35; }
+    50% { opacity: 1; }
+    100% { left: 100%; opacity: 0.35; }
+  }
+  @keyframes pulseMoveRev {
+    0% { right: -10px; opacity: 0.35; }
+    50% { opacity: 1; }
+    100% { right: 100%; opacity: 0.35; }
+  }
+
+  .io-box {
+    background: var(--card);
+    border-left: 3px solid var(--emerald);
+    border-radius: 6px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .io-box.media { border-left-color: var(--purple); }
+  .io-box.out { border-left-color: var(--amber); }
+  .io-box.check { border-left-color: var(--sky); }
+  .io-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 3px;
+    font-weight: 700;
+  }
+  .color-key {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 11.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .key-row { display: flex; align-items: center; gap: 8px; color: #cbd5e1; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+
+  .matrix-section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .matrix-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .matrix-header h3 { margin: 0; font-size: 16px; color: #f8fafc; }
+  .matrix-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 640px) {
+    .matrix-grid { grid-template-columns: 1fr; }
+  }
+  .domain-col {
+    background: #131c2e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .domain-col.has-active {
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
+  }
+  .domain-col.expanded {
+    grid-column: 1 / -1;
+  }
+  .domain-header-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+  .domain-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    flex-wrap: wrap;
+  }
+  .live-pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    animation: liveBlink 1.6s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes liveBlink {
+    0%, 100% { opacity: 0.45; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.18); }
+  }
+  .domain-title {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .domain-sub-badge {
+    font-size: 10px;
+    font-family: monospace;
+    color: var(--muted);
+    background: #0b1221;
+    border: 1px solid #273549;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .expand-dom-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    border-radius: 5px;
+    background: #0b1221;
+    color: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .domain-canvas {
+    width: 100%;
+    height: auto;
+    background: #0b1221;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    display: block;
+  }
+  .sys-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    background: #0b1221;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .chip:hover, .chip.active {
+    border-color: var(--sky);
+    background: rgba(56, 189, 248, 0.22);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+  }
+  .chip.future::after {
+    content: "FUTURE";
+    font-size: 9px;
+    background: #475569;
+    color: #f8fafc;
+    padding: 1px 4px;
+    border-radius: 3px;
+    margin-left: 4px;
+  }
+  .glossary-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .glossary-modal.open { display: flex; }
+  .glossary-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 840px;
+    width: 100%;
+    max-height: 85vh;
+    overflow: auto;
+    padding: 20px;
+  }
+  .term-row {
+    border-bottom: 1px solid #1e293b;
+    padding: 10px 0;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .term-row strong { color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>FAA NAS &amp; Onsite Comms Advisor Training Guide</h1>
+      <div class="subtitle">Field-to-Facility Copper/Fiber Wiring (RICI), Full-Spectrum Flight Handoffs, and 8 Live Animated NAS Domain Models</div>
+    </div>
+    <div class="tabs">
+      <button id="tab1">1. Full-Spectrum Flight Handoff</button>
+      <button id="tab2" class="active">2. Onsite Comms &amp; Radar-to-FTI Flow</button>
+      <button id="tab3">3. 5-Stage Facility Handoff</button>
+      <button id="glossaryBtn">Advisor &amp; Onsite Comms Glossary</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="stage-wrap">
+      <div id="tab2FilterBar" class="filter-bar visible">
+        <span class="filter-label">Isolate Onsite Circuit:</span>
+        <button type="button" class="flt-btn active" data-flt="all">All Circuits (8 Paths)</button>
+        <button type="button" class="flt-btn" data-flt="surv" style="border-color:#38bdf866;">Surveillance (CD-2 &rarr; ASTERIX)</button>
+        <button type="button" class="flt-btn" data-flt="voice" style="border-color:#34d39966;">Voice / Wx / GPS Sync</button>
+        <button type="button" class="flt-btn" data-flt="bite" style="border-color:#fbbf2466;">BITE / RMMS Health</button>
+      </div>
+      <div class="canvas-scroller">
+        <canvas id="simCanvas" width="1420" height="590"></canvas>
+      </div>
+      <div class="controls">
+        <button id="playBtn">Pause</button>
+        <button id="stepBtn">Next Stage</button>
+        <button id="resetBtn">Restart</button>
+        <button id="jumpOnsiteBtn" style="border-color:#a78bfa88;color:#ddd6fe;">Focus Onsite Comms Schematic</button>
+        <span style="font-size:12px;color:#94a3b8;margin-left:auto;">Click any equipment card, circuit wire, or domain node below to inspect wiring &amp; signal flow</span>
+      </div>
+    </div>
+
+    <aside class="inspector">
+      <div class="insp-header-row">
+        <div id="inspBadge" class="badge">ONSITE COMMS ARCHITECTURE</div>
+        <button id="clearFlowBtn" class="clear-flow-btn">Clear Selection &times;</button>
+      </div>
+      <h2 id="inspTitle">End-to-End Onsite Field-to-Facility Comms</h2>
+      <p id="inspDesc" style="margin:0;font-size:12.5px;color:#cbd5e1;line-height:1.5;">
+        Remote radar, radio, and weather shelters feed copper RS-232/RS-422 serial lines into a Sunhillo RICI gateway, converting legacy CD-2 &amp; BITE streams into IP packets over FTI/FENS fiber to ATC facilities and the Service Center OCC.
+      </p>
+
+      <div id="flowPipeline" class="flow-pipeline visible">
+        <div class="flow-pipeline-header">
+          <span class="flow-pipeline-label">Active Signal &amp; Wiring Pipeline</span>
+          <span id="duplexPill" class="duplex-pill visible">DUPLEX / TWO-WAY</span>
+        </div>
+        <div class="pipeline-track">
+          <div id="pipeSource" class="pipe-node">Field Sensors</div>
+          <div id="pipeWire1" class="pipe-wire">
+            <div id="pipePulse1" class="pipe-pulse" style="background:#fbbf24;"></div>
+            <div id="pipePulse1Rev" class="pipe-pulse-rev" style="background:#fbbf24;"></div>
+          </div>
+          <div id="pipeCore" class="pipe-node core" style="border-color:#a78bfa;background:#a78bfa26;">Sunhillo RICI</div>
+          <div id="pipeWire2" class="pipe-wire delay duplex">
+            <div id="pipePulse2" class="pipe-pulse" style="background:#38bdf8;"></div>
+            <div id="pipePulse2Rev" class="pipe-pulse-rev" style="background:#38bdf8;"></div>
+          </div>
+          <div id="pipeDest" class="pipe-node">FTI &rarr; ATC / OCC</div>
+        </div>
+      </div>
+
+      <div class="io-box media">
+        <div class="io-label">Physical Media &amp; Connectors</div>
+        <div id="inspMedia">Copper RS-232 / RS-422 (DB-9 / DB-25 / Telco 66-block) &rarr; Single-Mode Fiber SFP Ethernet &amp; T1/IP FTI Access Circuits.</div>
+      </div>
+      <div class="io-box">
+        <div class="io-label">What Goes In (Inputs)</div>
+        <div id="inspIn">Serial CD-2 radar targets (PSR/MSSR), serial BITE shelter alarms, GPS 1PPS timing, TDWR/ASOS weather, and RTR/RCAG VHF radio audio.</div>
+      </div>
+      <div class="io-box out">
+        <div class="io-label">What Comes Out (Outputs)</div>
+        <div id="inspOut">ASTERIX IP tracks &amp; ED-137 VoIP to ATCT/TRACON/ARTCC scopes; segregated RMMS/RMLS telemetry &amp; Ch A/B resets to OCC.</div>
+      </div>
+      <div class="io-box check">
+        <div class="io-label">Onsite Technician Verification Checks</div>
+        <div id="inspCheck">Verify RICI serial RX/TX LEDs, GPS 1PPS lock status, SFP optical link light, and confirm no BITE fault flags at the OCC console.</div>
+      </div>
+
+      <div class="color-key">
+        <div style="font-weight:700;color:#f8fafc;margin-bottom:2px;">Signal &amp; Circuit Color Key</div>
+        <div class="key-row"><span class="dot" style="background:#38bdf8;"></span><strong>Surveillance:</strong> PSR (ASR/CARSR/ARSR) + MSSR (CD-2 &rarr; ASTERIX)</div>
+        <div class="key-row"><span class="dot" style="background:#a78bfa;"></span><strong>Protocol Gateway / Space:</strong> Sunhillo RICI, GPS 1PPS, GEO/LEO</div>
+        <div class="key-row"><span class="dot" style="background:#34d399;"></span><strong>Voice, Wx &amp; Timing:</strong> RTR/RCAG VHF, VDL-M2, TDWR/ASOS</div>
+        <div class="key-row"><span class="dot" style="background:#fbbf24;"></span><strong>BITE &amp; Maintenance:</strong> Local BITE Serial &rarr; RMMS IP &rarr; OCC</div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="matrix-section" id="matrixSection">
+    <div class="matrix-header">
+      <div>
+        <h3>NAS Applications &amp; Systems Architecture — 8 Live Animated Domain Models</h3>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Click any system node inside a domain model (or its chip) to inspect its wiring/protocol path, isolate duplex/simplex traffic, and route it on Tab 1</div>
+      </div>
+      <div class="matrix-actions">
+        <button id="expandAllBtn">Expand All 8 Models</button>
+        <button id="collapseAllBtn">Grid View (2-Col)</button>
+      </div>
+    </div>
+    <div class="matrix-grid" id="matrixGrid"></div>
+  </section>
+</div>
+
+<div id="glossaryModal" class="glossary-modal" role="dialog" aria-modal="true">
+  <div class="glossary-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;font-size:18px;">FAA Surveillance &amp; Onsite Telecom Glossary</h2>
+      <button id="closeGlossary">Close</button>
+    </div>
+    <div class="term-row"><strong>RS-232 / RS-422 Copper Serial:</strong> Legacy balanced (RS-422) and unbalanced (RS-232) copper serial interfaces carrying radar target messages (CD-2) and shelter alarms (BITE) from field equipment into the Sunhillo RICI.</div>
+    <div class="term-row"><strong>Sunhillo RICI (Radar Interface &amp; Control Interface):</strong> Protocol converter gateway at field sites that ingests copper RS-232/RS-422 serial streams (CD-2 &amp; BITE), timestamps them with GPS 1PPS, and outputs ASTERIX &amp; RMMS IP over fiber optic Ethernet.</div>
+    <div class="term-row"><strong>CD-2:</strong> Legacy serial radar message format output by PSR and MSSR radar digitizers over copper wires.</div>
+    <div class="term-row"><strong>ASTERIX:</strong> Standardized IP radar data format consumed by STARS (TRACON), MEARTS (offshore), and ERAM (ARTCC) controller displays.</div>
+    <div class="term-row"><strong>PSR / MSSR / CARSR:</strong> Primary Surveillance Radar (ASR-9/11 terminal; CARSR &amp; ARSR-3/4 en-route) detects aircraft skin returns; Monopulse Secondary Surveillance Radar (MSSR) interrogates 1030/1090 MHz transponders for squawk ID &amp; altitude.</div>
+    <div class="term-row"><strong>BITE / RMMS / RMLS:</strong> Built-In Test Equipment (transmitter power, VSWR, HVAC, UPS) converted to Remote Maintenance Monitoring System (RMMS) IP packets and logged by RMLS at the Service Center OCC without affecting live ATC traffic.</div>
+    <div class="term-row"><strong>FTI &amp; FENS:</strong> FAA Telecommunications Infrastructure (FTI) transitioning to FAA Enterprise Network Services (FENS)—fiber, microwave, and GEO/LEO ground-to-ground satellite WAN linking all FAA facilities.</div>
+    <div class="term-row"><strong>RTR / RCAG:</strong> Remote Transmitter/Receiver (terminal) and Remote Center Air/Ground (en route) VHF/UHF radio sites carrying pilot-controller voice back to facilities over FTI/FENS.</div>
+    <div class="term-row"><strong>LVSS vs. VCS:</strong> Legacy Voice Switch Sustainment (LVSS) maintains current switches (VSCS/ETVS), whereas Voice Communications Systems (VCS) is the future ED-137 VoIP modernization program.</div>
+    <div class="term-row"><strong>1PPS / NTP / PTP:</strong> 1-Pulse-Per-Second GPS timing signal locking RICI gateways, radar digitizers, and VoIP recorders to Stratum-1 UTC time.</div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("simCanvas");
+const ctx = canvas.getContext("2d");
+let activeTab = 2; // Start directly on the expanded 4-column Onsite Comms & Radar-to-FTI Flow
+let onsiteFilter = "all";
+let playing = true;
+let progress = 0.08;
+let flowTick = 0;
+let hitboxes = [];
+let activeChipEl = null;
+let selectedSystemFlow = null;
+
+// 4 NAS operational phases along Tab 1 timeline
+const flightStages = [
+  {
+    name: "Pre-Flight & Surface / Departure",
+    zoneLabel: "1. FSS / ATCT TOWER",
+    fac: "FSS & ATCT Tower",
+    xRange: [0, 0.24],
+    desc: "Flight Service (FSS) processes flight plans while ATCT Tower and ASDE-3/ASDE-X surface radar manage pushback, taxi, and takeoff clearance.",
+    media: "RTR VHF RF air-ground + FTI/FENS fiber & ASDE-X surface MLAT.",
+    input: "Flight plans (FSS), pilot VHF calls via RTR, ASDE surface radar, AWOS/ASOS weather, GPS position.",
+    output: "Departure clearance via RTR radio and electronic radar handoff to TRACON (STARS).",
+    check: "Confirm RTR main/standby VHF transmitters, ASDE-X sensors, and FDIO strip printer status."
+  },
+  {
+    name: "Terminal Climb (TRACON STARS)",
+    zoneLabel: "2. TRACON (STARS)",
+    fac: "TRACON (STARS)",
+    xRange: [0.24, 0.44],
+    desc: "TRACON controllers use short-range ASR-9/11 radar, MSSR beacon data, and TDWR weather to guide climbing aircraft safely out of terminal airspace.",
+    media: "ASR-9/11 RS-422 CD-2 -> RICI Fiber IP + TDWR & RTR FTI circuits.",
+    input: "ASR-9/11 & MSSR (CD-2 -> RICI -> ASTERIX), RTR VHF voice, TDWR wind shear alerts.",
+    output: "Climb vectors and automated radar handoff to En Route ARTCC (ERAM).",
+    check: "Verify RICI ASTERIX multicast feed into STARS and TDWR wind-shear alert latency."
+  },
+  {
+    name: "En-Route / Oceanic / Offshore",
+    zoneLabel: "3. ARTCC ERAM / ATOP",
+    fac: "ARTCC (ERAM) & ATOP",
+    xRange: [0.44, 0.76],
+    desc: "Air Route Traffic Control Centers (ARTCC) manage high-altitude cruise using long-range CARSR / ARSR-4 radar, ADS-B, RCAG radios, VDL Mode 2 Data Comm, and oceanic SATCOM into ATOP.",
+    media: "CARSR/ARSR-4 RICI Fiber IP, RCAG FTI trunks, VDL-M2 VHF & Oceanic SATCOM.",
+    input: "CARSR / ARSR-4 & ADS-B tracks, GPS/WAAS, RCAG voice, VDL Mode 2 / Oceanic SATCOM, NEXRAD & Wx SAT.",
+    output: "Sector-to-sector handoffs, ATCSCC traffic flow spacing, and descent handoff to TRACON.",
+    check: "Check CARSR Channel A/B RICI output, RCAG dual-homing FTI trunks, and ERAM mosaic sync."
+  },
+  {
+    name: "Terminal Descent & Arrival",
+    zoneLabel: "4. TRACON / ATCT",
+    fac: "TRACON & ATCT Arrival",
+    xRange: [0.76, 1.0],
+    desc: "Arrival TRACON sequences aircraft onto ILS/WAAS approaches before handing off to ATCT Tower and ASDE-3/X for landing and rollout.",
+    media: "ILS localizer/glideslope RF, WAAS SBAS, ASR-9/11 ASTERIX & RTR VHF.",
+    input: "ARTCC handoff, ASR-9/11 & ADS-B tracks, AWOS/ASOS weather, ILS/WAAS guidance.",
+    output: "Landing clearance via RTR radio, surface taxi guidance, and completed flight logs.",
+    check: "Verify RVR transmissometer data, ILS monitor alarms, and ATCT RTR voice clarity."
+  }
+];
+
+// 5-Stage Facility Handoff columns for Tab 3
+const fiveHandoffStages = [
+  {
+    zone: "1. TOWER (ATCT)",
+    role: "Departure Control Tower (ATCT)",
+    range: [0, 0.18],
+    color: "#38bdf8",
+    bgTint: "rgba(56, 189, 248, 0.14)",
+    summary: "The controller communicates with aircraft via RTR VHF about flight plans and directs taxi and takeoff.",
+    media: "RTR VHF RF + ATCT Voice Switch + FTI Fiber",
+    input: "FSS flight plan, pilot VHF call on RTR, ASDE-3/X surface radar, GPS clock/nav.",
+    output: "IFR clearance, taxi instructions, takeoff clearance, and handoff to Departure TRACON.",
+    check: "Verify ATCT RTR transmitter audio modulation and ASDE surface target updates."
+  },
+  {
+    zone: "2. TRACON (Dep)",
+    role: "Departure Approach Control",
+    range: [0.18, 0.38],
+    color: "#fbbf24",
+    bgTint: "rgba(251, 191, 36, 0.13)",
+    summary: "The controller communicates with aircraft as it ascends, ensuring safe separation to reach cruise level.",
+    media: "ASR-9/11 RICI Fiber ASTERIX + STARS",
+    input: "ATCT handoff, ASR-9/11 & Mode S radar, TDWR wind shear & weather facility feeds.",
+    output: "Altitude/heading climb vectors and automated radar handoff to En Route ARTCC.",
+    check: "Confirm ASR-9/11 CD-2 -> RICI conversion and STARS radar fusion tracks."
+  },
+  {
+    zone: "3. EN ROUTE (ARTCC)",
+    role: "Air Route Traffic Control Center (ARTCC)",
+    range: [0.38, 0.64],
+    color: "#34d399",
+    bgTint: "rgba(52, 211, 153, 0.13)",
+    summary: "The controller monitors high-altitude cruise levels, adjusting routes for weather, traffic flow, and airspace.",
+    media: "CARSR/ARSR-4 RICI IP + RCAG FTI Trunks + VDL-M2",
+    input: "CARSR / ARSR-4 long-range radar, ADS-B, RCAG VHF/UHF voice, VDL Mode 2 CPDLC, NEXRAD mosaic.",
+    output: "High-altitude cruise separation, sector handoffs, and descent handoff to Arrival TRACON.",
+    check: "Inspect RCAG diverse FTI circuit paths and CARSR/ARSR-4 ASTERIX timestamps."
+  },
+  {
+    zone: "4. TRACON (Arr)",
+    role: "Arrival Approach Control",
+    range: [0.64, 0.84],
+    color: "#fbbf24",
+    bgTint: "rgba(251, 191, 36, 0.13)",
+    summary: "The controller sequences descending aircraft onto approach corridors, ensuring safe spacing to final.",
+    media: "STARS ASTERIX IP + TBFM Metering + RTR",
+    input: "ARTCC descent handoff, ADS-B & ASR-9/11 tracks, TBFM arrival metering, Wx alerts.",
+    output: "Approach clearance, speed/altitude spacing, and final handoff to Destination Tower.",
+    check: "Confirm ADS-B CAT 021 and ASR-9/11 track correlation on arrival final."
+  },
+  {
+    zone: "5. TOWER (ATCT)",
+    role: "Arrival Control Tower (ATCT)",
+    range: [0.84, 1.0],
+    color: "#38bdf8",
+    bgTint: "rgba(56, 189, 248, 0.14)",
+    summary: "The controller issues landing clearance and directs the aircraft safely off the runway to the gate.",
+    media: "ASDE-X Surface MLAT + RTR VHF + SWIM STDDS",
+    input: "TRACON final approach handoff, ASDE surface surveillance, RTR voice, airline/SWIM ops.",
+    output: "Landing clearance, runway exit & taxi instructions to gate, and flight plan closure.",
+    check: "Verify ASDE-X runway incursion alerts (RWSL) and arrival gate handoff telemetry."
+  }
+];
+
+// Top Space / Satellite Layer for Tab 1 (FTI/FENS GEO strictly ground-to-ground backhaul)
+const topSpaceNodes = [
+  { id: "gps", x: 68, y: 72, w: 148, h: 42, color: "#a78bfa", title: "GPS / GNSS", sub: "L-Band Nav & 1PPS Sync", desc: "Provides precision L-band satellite navigation to aircraft and Stratum-1 1PPS timing sync across radar, RICI, and telecom sites.", media: "1.575 GHz L1 / 1.176 GHz L5 RF -> GNSS Receiver -> Coax 1PPS", input: "Orbital GNSS atomic clock & navigation signals", output: "Aircraft RNAV/WAAS position & site 1PPS clock sync", check: "Check GNSS antenna sky view, SNR > 40 dB-Hz, and 1PPS lock LED on RICI/NTP." },
+  { id: "geo", x: 262, y: 72, w: 172, h: 42, color: "#38bdf8", title: "FTI / FENS GEO", sub: "Ground-to-Ground Backhaul", desc: "Geostationary satellite link providing ground-to-ground facility & remote radar backhaul (never direct to domestic aircraft).", media: "Ku/Ka-Band VSAT Earth Station <-> FTI/FENS IP Router", input: "Remote ground radar & telecom earth stations", output: "Satellite IP backhaul to ARTCC / OCC / NEMC", check: "Verify VSAT modem Eb/No margin, rain-fade status, and BGP failover state." },
+  { id: "wxsat", x: 484, y: 72, w: 152, h: 42, color: "#fbbf24", title: "Wx SAT", sub: "GOES Weather Telemetry", desc: "Delivers wide-area atmospheric and storm imagery into NOAA/FAA weather processors (CSS-Wx / WARP / NEMC).", media: "GOES GRB Downlink -> NOAA/NEMC -> SWIM CSS-Wx IP", input: "Orbital multispectral weather telemetry", output: "Cloud/storm imagery to NOAA, NEMC & ARTCC", check: "Confirm CSS-Wx / WARP ingest feed freshness at ARTCC CWSU." },
+  { id: "leo", x: 684, y: 72, w: 204, h: 42, color: "#38bdf8", title: "FTI / FENS LEO & Oceanic", sub: "Low-Latency & ATOP SATCOM", desc: "Low-latency LEO backhaul and commercial Oceanic SATCOM (Inmarsat/Iridium) supporting remote sites and oceanic ATOP datalink.", media: "LEO User Terminal / L-Band Oceanic SATCOM -> FTI/FENS", input: "Remote earth stations & oceanic aircraft SATCOM", output: "Low-latency FTI/FENS transport & oceanic ATOP ADS-C/CPDLC", check: "Verify LEO dish tracking lock and oceanic ATOP ADS-C heartbeat intervals." }
+];
+
+const ENTERPRISE_BUS_Y = 324;
+
+// 10 Ground NAS Operations nodes for Tab 1
+const groundOpsNodes = [
+  { id: "fss", x: 10, y: 368, w: 88, h: 72, color: "#34d399", title: "FSS / ATCT", sub: "ASDE-3/X", desc: "Flight Service & Tower surface control managing flight plans, pushback, taxi, and runway safety.", media: "ATCT Fiber LAN + ASDE-X Multilateration Sensors", input: "Flight plans, ASDE radar, RTR voice", output: "Surface & takeoff clearances", check: "Check ASDE-X remote receiver health and FDIO strip queue." },
+  { id: "rtr", x: 104, y: 368, w: 86, h: 72, color: "#34d399", title: "RTR / DCRS", sub: "Terminal Radio", desc: "Remote Transmitter/Receiver (RTR) terminal VHF/UHF radio towers and Digital Communications Recording System.", media: "VHF/UHF Coax Antennas + 4-Wire E&M / ED-137 VoIP", input: "Pilot VHF/UHF RF & ATCT/TRACON audio", output: "Duplex terminal voice over FTI/FENS", check: "Check antenna VSWR < 1.5:1, PTT keying, and DCRS voice logger sync." },
+  { id: "tracon1", x: 196, y: 368, w: 92, h: 72, color: "#38bdf8", title: "TRACON", sub: "ASR-9/11", desc: "Terminal radar approach control managing departures and arrivals within ~40-60 NM using STARS.", media: "Dual-Redundant FTI Fiber Trunks -> STARS Processor", input: "ASR-9/11 ASTERIX, TDWR, RTR", output: "Terminal vectors & ARTCC handoffs", check: "Confirm STARS radar input line status and TDWR alert line." },
+  { id: "occ", x: 294, y: 368, w: 92, h: 72, color: "#fbbf24", title: "OCC / NOAA", sub: "NEXRAD", desc: "Service Center Operations Control Center monitoring site health (RMMS) alongside NOAA/NEXRAD weather feeds.", media: "Segregated RMMS Maintenance VLAN over FTI/FENS", input: "BITE/RMMS alarms & NEXRAD weather", output: "Tech Ops dispatch & weather mosaics", check: "Review active RMMS site alarms and remote reset logs." },
+  { id: "vor", x: 392, y: 368, w: 100, h: 72, color: "#34d399", title: "VOR / CARSR", sub: "ARSR-4 Radar", desc: "VOR/VORTAC navaids and long-range CARSR & ARSR-4 en-route primary surveillance radars.", media: "Copper RS-232/422 CD-2 -> Sunhillo RICI -> Single-Mode Fiber", input: "L-band primary skin & beacon returns", output: "CD-2 -> Sunhillo RICI -> ASTERIX IP tracks", check: "Verify CARSR RICI serial ports, BITE status, and Ch A/B active side." },
+  { id: "artcc", x: 498, y: 368, w: 96, h: 72, color: "#38bdf8", title: "RCAG / ARTCC", sub: "ERAM Center", desc: "En-route center (ERAM), RCAG voice towers, and VDL Mode 2 ground stations controlling high-altitude cruise.", media: "Diverse FTI Fiber Rings + RCAG T1/VoIP + VDL-M2", input: "ASTERIX mosaic, RCAG voice, VDL-M2, ADS-B", output: "En-route clearances & sector handoffs", check: "Check RCAG backup frequency switching and ERAM radar mosaic." },
+  { id: "aoc", x: 600, y: 368, w: 92, h: 72, color: "#a78bfa", title: "ATCSCC / AOC", sub: "DoD & Flow", desc: "ATCSCC Command Center, Airline Operations Centers (AOC), and DoD agencies coordinating national traffic flow.", media: "SWIM Enterprise Messaging (JMS / AMQP over FTI/FENS)", input: "SWIM flight data & national demand", output: "Traffic flow metering & interagency ops", check: "Confirm SWIM NEMS broker connectivity and TFMS data feed." },
+  { id: "space", x: 698, y: 368, w: 88, h: 72, color: "#fbbf24", title: "Space / NEMC", sub: "AWOS / ASOS", desc: "Commercial space launch integration, NEMC network monitoring, and automated surface weather.", media: "FTI/FENS Enterprise Backbone + ASOS Dial/IP Modems", input: "Launch windows, FTI telemetry, AWOS/ASOS", output: "Airspace hazard & network alerts", check: "Check NEMC circuit alarm dashboard and ASOS METAR transmission." },
+  { id: "asr2", x: 792, y: 368, w: 78, h: 72, color: "#38bdf8", title: "ASR-9/11", sub: "& TDWR", desc: "Destination terminal radar and Terminal Doppler Weather Radar feeding arrival TRACON STARS displays.", media: "RS-422 Serial -> RICI Fiber IP -> STARS", input: "PSR + MSSR CD-2 via RICI & Doppler sweeps", output: "Arrival tracks & wind shear alerts", check: "Verify ASR/TDWR azimuth sync and RICI optical transceiver levels." },
+  { id: "tower2", x: 876, y: 368, w: 74, h: 72, color: "#34d399", title: "Tower /", sub: "Other ANSPs", desc: "Destination Tower, RTR radio, surface surveillance, and international ANSP handoffs.", media: "ATCT Voice/Data Trunks + International AIDC Links", input: "TRACON release, ASDE, RTR voice", output: "Landing clearance & gate arrival", check: "Confirm ATCT radio frequencies and neighboring ANSP data link." }
+];
+
+// All 8 Official FAA NAS Enterprise Architecture Domains
+const domains = [
+  {
+    id: "automation",
+    name: "1. Automation",
+    color: "#f59e0b",
+    busProtocol: "ASTERIX / SWIM / FDIO",
+    inputs: [
+      { title: "ASTERIX & ADS-B", sub: "CARSR / ARSR / ASR" },
+      { title: "Flight Plans & Surface", sub: "FSS / ASDE / Airline" },
+      { title: "Oceanic & Enterprise", sub: "SATCOM & SWIM Feeds" }
+    ],
+    outputs: [
+      { title: "ARTCC / MEARTS", sub: "En-Route & Offshore Scopes" },
+      { title: "TRACON / ATCT", sub: "STARS & Digital E-Strips" },
+      { title: "ATCSCC / AOC", sub: "National Traffic Flow" }
+    ],
+    items: [
+      { label: "ARV", tag: "Radar Video", duplex: false, desc: "Automated Radar Video—distributes processed radar video overlays to controller workstations.", media: "Coax / Fiber Video Distribution -> Workstation", in: "Digitized primary/weather radar video", out: "Controller workstation video overlays", check: "Verify video sync and gain levels on sector displays.", route: ["tracon1", "artcc"], aircraftLink: false, pipe: ["Digitized Radar", "ARV", "Controller Scopes"], inIdx: 0, outIdx: 1 },
+      { label: "ATOP", tag: "Oceanic ADS-C", duplex: true, desc: "Advanced Technologies & Oceanic Procedures—manages oceanic/offshore airspace via commercial SATCOM ADS-C & CPDLC.", media: "Oceanic SATCOM Ground Earth Station -> FTI IP", in: "Oceanic SATCOM, ADS-C, CPDLC", out: "Oceanic separation & clearance", check: "Check ADS-C periodic contract rates and CPDLC message ack.", route: ["leo", "artcc", "tower2"], aircraftLink: true, pipe: ["Oceanic SATCOM", "ATOP", "Oceanic ARTCC"], inIdx: 2, outIdx: 0 },
+      { label: "CSS Flight", tag: "SWIM Flight", duplex: false, desc: "Common Support Services-Flight—standardizes enterprise flight object distribution across NAS consumers.", media: "SWIM Enterprise IP (FIXM XML over FTI/FENS)", in: "ERAM, STARS, and TFMS flight objects", out: "Enterprise SWIM flight data feeds", check: "Verify SWIM NEMS subscription queue depth.", route: ["artcc", "aoc", "space"], aircraftLink: false, pipe: ["ATC Flight Systems", "CSS Flight", "SWIM Consumers"], inIdx: 1, outIdx: 2 },
+      { label: "ERAM", tag: "ASTERIX IP", duplex: true, desc: "En Route Automation Modernization—main computer system processing CARSR, ARSR-4, ADS-B & flight data at CONUS ARTCCs.", media: "Redundant Gigabit Fiber LAN + FTI/FENS Radar Trunks", in: "ASTERIX radar (CARSR/ARSR-4), ADS-B, flight plans", out: "Controller scopes & automated handoffs", check: "Verify active/standby ERAM radar channels and NTP clock sync.", route: ["vor", "artcc", "aoc"], aircraftLink: true, pipe: ["CARSR / ARSR-4 / ADS-B", "ERAM", "ARTCC Scopes"], inIdx: 0, outIdx: 0 },
+      { label: "ERIDS", tag: "Info Display", duplex: false, desc: "En Route Information Display System—provides aeronautical charts, weather, and airspace status at ARTCC sectors.", media: "ARTCC Intranet IP -> Sector Auxiliary Touchscreens", in: "AIS charts, NOTAMs, weather & status", out: "Sector auxiliary reference displays", check: "Confirm chart cycle currency and NOTAM server polling.", route: ["occ", "artcc"], aircraftLink: false, pipe: ["Charts / NOTAMs", "ERIDS", "ARTCC Sector UI"], inIdx: 2, outIdx: 0 },
+      { label: "FDIO", tag: "Strip Output", duplex: false, desc: "Flight Data Input/Output—terminal equipment printing and managing flight progress strips at ATCTs and TRACONs.", media: "FTI Serial/IP Circuit -> FDIO Terminal Controller & Printers", in: "ARTCC host flight plan messages", out: "Formatted flight strips at ATCT/TRACON", check: "Check FDIO line polling light and strip cutter/feed status.", route: ["fss", "tracon1", "artcc", "tower2"], aircraftLink: false, pipe: ["ARTCC Host", "FDIO", "ATCT / TRACON Strips"], inIdx: 1, outIdx: 1 },
+      { label: "FDPS", tag: "Flight Plans", duplex: false, desc: "Flight Data Processing System—processes, validates, and distributes IFR/VFR flight plans across NAS facilities.", media: "FTI/FENS Inter-Facility IP Circuits", in: "Filed flight plans & route amendments", out: "Active flight plans to ERAM/STARS/FDIO", check: "Verify NADIN / SWIM flight plan gateway queues.", route: ["fss", "artcc", "aoc", "tower2"], aircraftLink: false, pipe: ["FSS / Airline Plans", "FDPS", "ERAM / STARS"], inIdx: 1, outIdx: 0 },
+      { label: "MEARTS", tag: "Offshore ATC", duplex: true, desc: "Micro-En Route Automated Radar Tracking System—provides en-route & terminal automation for offshore facilities (Honolulu, San Juan, Anchorage).", media: "Offshore Radar RICI Fiber/SATCOM -> MEARTS Servers", in: "Offshore radar ASTERIX, ADS-B & flight data", out: "Offshore controller displays & handoffs", check: "Check long-haul subsea/satellite RICI packet jitter.", route: ["leo", "artcc", "tower2"], aircraftLink: true, pipe: ["Offshore Radar / ADS-B", "MEARTS", "Offshore CERAPs"], inIdx: 0, outIdx: 0 },
+      { label: "STARS", tag: "ASTERIX Fusion", duplex: true, desc: "Standard Terminal Automation Replacement System—controller display & fusion system at TRACON & ATCT.", media: "Dual Fiber LAN + RICI ASTERIX Multicast Inputs", in: "ASR-9/11, MSSR, ADS-B, TDWR", out: "Terminal radar scopes & safety alerts", check: "Verify STARS sensor fusion weights and TCW display status.", route: ["fss", "tracon1", "asr2", "tower2"], aircraftLink: true, pipe: ["ASR-9/11 & MSSR", "STARS", "TRACON / ATCT"], inIdx: 0, outIdx: 1 },
+      { label: "STDDS", tag: "Surface SWIM", duplex: false, desc: "SWIM Terminal Data Distribution System—publishes terminal surface (ASDE-X) and TRACON data onto SWIM.", media: "Terminal DMZ Gateway -> SWIM Enterprise IP", in: "ASDE-X, STARS, and TDWR terminal feeds", out: "Real-time terminal SWIM streams to AOC/NAS", check: "Confirm STDDS edge adapter heartbeat to SWIM.", route: ["fss", "tracon1", "aoc", "tower2"], aircraftLink: false, pipe: ["ASDE-X / STARS", "STDDS", "SWIM / Airlines"], inIdx: 1, outIdx: 2 },
+      { label: "TBFM", tag: "Time Metering", duplex: false, desc: "Time-Based Flow Management—schedules precise arrival metering times into congested terminal airspace.", media: "FTI/FENS Inter-Center IP -> ERAM/STARS Timelines", in: "ERAM trajectories, wind aloft & airport capacity", out: "Controller metering advisories & delay absorption", check: "Verify RUC/RAP wind grid ingest and ERAM trajectory feed.", route: ["tracon1", "artcc", "aoc"], aircraftLink: false, pipe: ["ERAM / Wind Models", "TBFM", "ARTCC / TRACON"], inIdx: 0, outIdx: 1 },
+      { label: "TDLS", tag: "Pre-Dep PDC", duplex: true, desc: "Tower Data Link Services—delivers digital Pre-Departure Clearances (PDC) and D-ATIS directly to airline cockpits.", media: "FTI IP -> ARINC/SITA ACARS VHF Data Link", in: "ATCT clearances, D-ATIS & airline ACARS", out: "Cockpit digital clearance & ATIS text", check: "Check ACARS datalink gateway status and D-ATIS broadcast.", route: ["fss", "rtr", "aoc", "tower2"], aircraftLink: true, pipe: ["ATCT / D-ATIS", "TDLS", "Cockpit ACARS/FMS"], inIdx: 1, outIdx: 1 },
+      { label: "TFDM", tag: "E-Strips", duplex: true, desc: "Terminal Flight Data Manager—electronic flight strips and surface departure metering at Towers.", media: "ATCT Fiber LAN + SWIM Surface/Flight Feeds", in: "Tower clearances & ASDE surface data", out: "Digital flight strips & taxi sequencing", check: "Verify ATCT electronic flight strip displays and ASDE link.", route: ["fss", "tracon1", "aoc", "tower2"], aircraftLink: false, pipe: ["ASDE / Flight Plans", "TFDM", "ATCT Digital Strips"], inIdx: 1, outIdx: 1 },
+      { label: "TFMS", tag: "National Flow", duplex: false, desc: "Traffic Flow Management System—monitors national airspace demand vs. capacity at ATCSCC and AOCs.", media: "FTI/FENS WAN + SWIM National Track Aggregation", in: "National flight plans, tracks & severe weather", out: "Ground delay programs & reroute advisories", check: "Verify ATCSCC traffic management workstation sync.", route: ["artcc", "aoc", "space"], aircraftLink: false, pipe: ["NAS Tracks & Wx", "TFMS", "ATCSCC / AOC"], inIdx: 2, outIdx: 2 },
+      { label: "E-IDS", tag: "Enterprise UI", future: true, duplex: false, desc: "Enterprise Information Display System—next-generation unified controller reference display replacing legacy IDS.", media: "FENS Enterprise IP -> Modern Web/HTML5 Displays", in: "SWIM weather, NOTAMs & NAS status", out: "Unified web-based controller support UI", check: "Verify FENS enterprise web service certificates.", route: ["tracon1", "artcc", "space", "tower2"], aircraftLink: false, pipe: ["SWIM Enterprise", "E-IDS [FUTURE]", "Unified ATC UI"], inIdx: 2, outIdx: 1 },
+      { label: "FMDS", tag: "Flight Mgmt", future: true, duplex: false, desc: "Flight Management Data System—future modernized flight data processing replacing legacy FDPS architecture.", media: "FENS Cloud/Enterprise IP + 4D Trajectory SWIM", in: "4D trajectory flight objects & SWIM", out: "Next-gen trajectory-based flight distribution", check: "Validate 4D trajectory data exchange services.", route: ["fss", "artcc", "aoc"], aircraftLink: false, pipe: ["4D Trajectory Data", "FMDS [FUTURE]", "ERAM / STARS"], inIdx: 2, outIdx: 0 }
+    ]
+  },
+  {
+    id: "communications",
+    name: "2. Communications",
+    color: "#38bdf8",
+    busProtocol: "RTR/RCAG • VDL-M2 • SATCOM • ED-137",
+    inputs: [
+      { title: "Pilot VHF / UHF", sub: "Airborne Voice & VDL-M2" },
+      { title: "Ground Radio / SAT", sub: "RTR / RCAG / SATCOM" },
+      { title: "FTI / FENS & ERAM", sub: "Telecom Trunks & Data" }
+    ],
+    outputs: [
+      { title: "Controller Console", sub: "Switched Headset & PTT" },
+      { title: "Cockpit FMS / Audio", sub: "Duplex Voice & CPDLC" },
+      { title: "FTI / FENS Backbone", sub: "Conditioned Telecom Trunks" }
+    ],
+    items: [
+      { label: "A/G Voice (RTR/RCAG)", tag: "VHF/UHF Duplex", duplex: true, desc: "Air-to-Ground VHF/UHF radio towers (RTR terminal, RCAG en route) connecting pilots directly to ATC controller headsets over FTI/FENS.", media: "VHF (118–137 MHz) / UHF (225–400 MHz) RF + FTI T1/VoIP Trunks", in: "Pilot RF voice & controller push-to-talk audio", out: "Two-way duplex controller-pilot voice over FTI/FENS", check: "Test main/standby radio keying, Rx squelch, and FTI trunk levels.", route: ["fss", "rtr", "tracon1", "artcc", "tower2"], aircraftLink: true, pipe: ["Pilot VHF/UHF", "RTR / RCAG + FTI", "Controller Console"], inIdx: 0, outIdx: 0 },
+      { label: "ACL", tag: "Airborne Link", duplex: false, desc: "Airborne Communications Link—ground telecom interface circuits bridging radio site audio/data onto FTI/FENS.", media: "600-Ohm Analog / T1 Mux -> FTI Access Node", in: "Ground radio site audio & signaling lines", out: "Conditioned telecom circuits onto FTI/FENS", check: "Measure 4-wire audio dBm levels and E&M signaling continuity.", route: ["rtr", "tracon1", "artcc"], aircraftLink: false, pipe: ["Ground Radio Sites", "ACL", "FTI / FENS Backbone"], inIdx: 1, outIdx: 2 },
+      { label: "ASTI", tag: "Telecom Interface", duplex: false, desc: "ATC Surveillance & Telecom Interface—conditions and multiplexes field telecom circuits onto the enterprise backbone.", media: "Channel Bank / TDM-to-IP Access Shelf -> FTI/FENS", in: "Field radio & facility telecom lines", out: "Standardized FTI/FENS trunk channels", check: "Check CSU/DSU framing, bipolar violations, and clock slip counters.", route: ["rtr", "artcc", "space"], aircraftLink: false, pipe: ["Field Telecom Lines", "ASTI", "FTI / FENS Backbone"], inIdx: 1, outIdx: 2 },
+      { label: "Domestic CPDLC", tag: "VDL Mode 2", duplex: true, desc: "Domestic En Route Data Comm—exchanges digital clearances between ERAM and cockpit FMS via ground-based VDL Mode 2 VHF stations.", media: "VDL Mode 2 (136.975 MHz) VHF Ground Radio -> FTI IP -> ERAM", in: "ERAM digital clearances & VDL Mode 2 downlinks", out: "Cockpit FMS text clearances & pilot WILCO", check: "Verify VDL Mode 2 ground station RF power and Data Comm network link.", route: ["rtr", "artcc", "aoc"], aircraftLink: true, pipe: ["ERAM / VDL Mode 2", "Domestic CPDLC", "Cockpit FMS"], inIdx: 2, outIdx: 1 },
+      { label: "LVSS", tag: "Legacy Switch", duplex: true, desc: "Legacy Voice Switch Sustainment—maintains active analog/TDM voice switches (VSCS, ETVS) connecting FTI trunks to controller consoles.", media: "TDM Backplane + Copper/Fiber Trunk Cards -> ATC Positions", in: "FTI voice trunks & controller PTT panels", out: "Switched radio & interphone audio at ATC positions", check: "Inspect VSCS/ETVS redundant processor cards and power supplies.", route: ["fss", "tracon1", "artcc", "tower2"], aircraftLink: false, pipe: ["FTI Voice Trunks", "LVSS (VSCS/ETVS)", "Controller Console"], inIdx: 2, outIdx: 0 },
+      { label: "Oceanic CPDLC", tag: "SATCOM Link", duplex: true, desc: "Oceanic Controller-Pilot Data Link Communications—exchanges text clearances between ATOP and cockpit FMS via commercial SATCOM.", media: "Inmarsat / Iridium L-Band SATCOM -> FTI IP -> ATOP", in: "ATOP oceanic clearances & SATCOM downlinks", out: "Cockpit FMS oceanic clearances via Inmarsat/Iridium", check: "Confirm oceanic datalink service provider gateway status.", route: ["leo", "artcc", "tower2"], aircraftLink: true, pipe: ["ATOP / SATCOM", "Oceanic CPDLC", "Cockpit FMS"], inIdx: 1, outIdx: 1 },
+      { label: "SAT-Voice/Data", tag: "Oceanic SATCOM", duplex: true, desc: "Satellite voice and data links connecting remote/oceanic aircraft outside ground VHF range to ARTCC and OCC facilities.", media: "Oceanic/Polar SATCOM Earth Station -> FTI/FENS Trunks", in: "Remote/oceanic aircraft SATCOM & ARTCC voice/data", out: "Two-way remote ATC voice & data relay", check: "Verify satellite voice circuit latency and SELCAL/SATCOM tones.", route: ["leo", "artcc", "occ"], aircraftLink: true, pipe: ["Remote Aircraft", "SAT-Voice / Data", "ARTCC / OCC"], inIdx: 1, outIdx: 0 },
+      { label: "VCS", tag: "ED-137 VoIP", future: true, duplex: true, desc: "Voice Communications Systems—future IP-based ED-137 VoIP voice switch modernizing legacy LVSS switches across NAS facilities.", media: "FENS Dual-Homed IP Ethernet + EUROCAE ED-137 VoIP", in: "FENS IP voice streams & controller console", out: "End-to-end ED-137 VoIP radio & interphone switching", check: "Verify SIP/RTP ED-137 packet jitter < 20 ms and PTP clock lock.", route: ["fss", "rtr", "tracon1", "artcc", "space", "tower2"], aircraftLink: false, pipe: ["FENS ED-137 VoIP", "VCS [FUTURE]", "Controller Console"], inIdx: 2, outIdx: 0 }
+    ]
+  },
+  {
+    id: "navigation",
+    name: "3. Navigation",
+    color: "#34d399",
+    busProtocol: "SBAS L1/L5 • PBN RF • RVR",
+    inputs: [
+      { title: "GPS + Ground Ref", sub: "GNSS & WRS Stations" },
+      { title: "Ground Navaids", sub: "VHF RF & DME Pulses" },
+      { title: "Runway Optics", sub: "Transmissometers" }
+    ],
+    outputs: [
+      { title: "LPV Guidance", sub: "Precision Approach" },
+      { title: "Cockpit CDI / NM", sub: "Bearing & Slant Range" },
+      { title: "ATCT / STARS", sub: "Runway Vis Readout" }
+    ],
+    items: [
+      { label: "DVT Sustainment", tag: "Video/Nav", duplex: false, desc: "Digital Video & Navigation sustainment supporting legacy navaid/display infrastructure.", media: "Coax / Serial Telemetry -> Tower & Maintenance Displays", in: "Legacy navaid & video feeds", out: "Maintained cockpit/tower nav cues", check: "Inspect navaid remote status indicators in ATCT.", route: ["fss", "vor", "tower2"], aircraftLink: false, pipe: ["Legacy Navaids", "DVT Sustainment", "Tower / Ops"], inIdx: 1, outIdx: 2 },
+      { label: "NextGen DME", tag: "PBN Range", duplex: true, desc: "Distance Measuring Equipment—provides slant-range distance to support Performance-Based Navigation (DME/DME RNAV).", media: "960–1215 MHz L-Band UHF Pulse Transponder", in: "Aircraft interrogation pulses", out: "Precise nautical-mile distance", check: "Verify transponder reply delay (50 µs) and peak RF output.", route: ["vor", "tracon1", "asr2"], aircraftLink: true, pipe: ["Aircraft Pulse", "NextGen DME", "Slant-Range NM"], inIdx: 1, outIdx: 1 },
+      { label: "RVR", tag: "Runway Vis", duplex: false, desc: "Runway Visual Range—measures visibility down the runway for low-visibility CAT I/II/III instrument landings.", media: "Runway Optical Sensors -> Serial/Fiber -> ATCT/TRACON", in: "Runway optical transmissometers", out: "Visibility readouts to ATCT/TRACON", check: "Check optical lens cleanliness, background luminance sensor, and ATCT readout.", route: ["fss", "tracon1", "asr2", "tower2"], aircraftLink: false, pipe: ["Runway Sensors", "RVR Processor", "ATCT / STARS"], inIdx: 2, outIdx: 2 },
+      { label: "VORTAC / VOR", tag: "VHF Nav RF", duplex: false, desc: "Ground VHF omnidirectional range & tactical air navigation beacons defining airway routes.", media: "108.0–117.95 MHz VHF Omnidirectional Antenna Array", in: "Ground RF transmitter signals", out: "Aircraft bearing & distance cues", check: "Verify 30 Hz reference/variable phase alignment within ±1.0°.", route: ["vor", "artcc"], aircraftLink: true, pipe: ["Ground VOR Beacon", "VHF Nav Signal", "Cockpit CDI/RMI"], inIdx: 1, outIdx: 1 },
+      { label: "WAAS", tag: "SBAS L1/L5", duplex: false, desc: "Wide Area Augmentation System—corrects GPS signals via geostationary satellites for precision LPV approaches.", media: "WRS Ground Network -> FTI Fiber -> GEO Uplink -> L1/L5 RF", in: "GPS signals & ground reference stations", out: "High-accuracy vertical/lateral nav", check: "Verify WRS dual FTI circuits and GEO uplink integrity.", route: ["gps", "geo", "fss", "tower2"], aircraftLink: true, pipe: ["GPS + Ground Ref", "WAAS GEO Sat", "Precision Approach"], inIdx: 0, outIdx: 0 }
+    ]
+  },
+  {
+    id: "surveillance",
+    name: "4. Surveillance",
+    color: "#a78bfa",
+    busProtocol: "CD-2 -> RICI -> ASTERIX",
+    inputs: [
+      { title: "PSR / MSSR RF", sub: "L/S-Band & 1030/1090" },
+      { title: "GPS 1090ES/UAT", sub: "Airborne Squitter" },
+      { title: "Surface / TDOA", sub: "SMR & Multilateration" }
+    ],
+    outputs: [
+      { title: "ASTERIX IP", sub: "ERAM & STARS Tracks" },
+      { title: "Squawk & Alt", sub: "Mode S Beacon ID" },
+      { title: "ATCT Surface", sub: "Runway Safety Map" }
+    ],
+    items: [
+      { label: "ASDE-3/X & ASC", tag: "Surface MLAT", duplex: false, desc: "Airport Surface Detection Equipment & Airport Surface Capabilities—tracks aircraft/vehicles on runways and taxiways.", media: "Ku-Band Surface Radar + 1090 MHz MLAT Receivers -> Fiber LAN", in: "Surface radar & multilateration sensors", out: "Tower surface safety map & runway alerts", route: ["fss", "tower2"], aircraftLink: false, pipe: ["Surface Radar/MLAT", "ASDE-3/X & ASC", "ATCT Runway Map"], inIdx: 2, outIdx: 2 },
+      { label: "ADS-B", tag: "CAT 021 IP", duplex: false, desc: "Automatic Dependent Surveillance-Broadcast—aircraft broadcast GPS position directly to ground radio stations.", media: "1090ES / 978 MHz UAT Radio -> FTI IP (ASTERIX CAT 021)", in: "1090ES / UAT aircraft broadcasts", out: "ASTERIX CAT 021 IP tracks over FTI/FENS", check: "Confirm ADS-B radio station GPS 1PPS lock and CAT 021 output.", route: ["gps", "tracon1", "artcc", "asr2"], aircraftLink: true, pipe: ["GPS + 1090ES", "ADS-B Radio", "ASTERIX CAT 021"], inIdx: 1, outIdx: 0 },
+      { label: "CARSR", tag: "L-Band CD-2 -> RICI", duplex: false, desc: "Common Air Route Surveillance Radar—solid-state L-band (~200–250 NM) long-range en-route primary radar feeding CD-2 -> RICI -> ASTERIX IP to ERAM & BITE -> RMMS.", media: "L-Band Solid-State Tx -> Copper RS-422 CD-2 -> Sunhillo RICI -> Fiber", in: "Long-range L-band primary skin & weather returns", out: "CD-2 serial -> RICI -> ASTERIX IP to ERAM & BITE -> RMMS", check: "Check CARSR transmitter modules, RICI RS-422 RX LEDs, and ERAM track drop rate.", route: ["vor", "artcc", "occ"], aircraftLink: true, pipe: ["L-Band PSR CD-2", "CARSR + RICI", "ASTERIX -> ERAM"], inIdx: 0, outIdx: 0 },
+      { label: "ARSR-3/4", tag: "Long-Range PSR", duplex: false, desc: "Air Route Surveillance Radar Models 3/4—long-range en-route primary radars feeding ERAM via RICI.", media: "L-Band Radar -> Copper RS-232/422 CD-2 -> Sunhillo RICI -> Fiber", in: "Long-range primary radar returns", out: "CD-2 -> RICI -> ASTERIX IP to ERAM", check: "Verify antenna pedestal rotation speed, waveguide pressure, and RICI fiber link.", route: ["vor", "artcc", "occ"], aircraftLink: true, pipe: ["ARSR-3/4 CD-2", "Sunhillo RICI", "ASTERIX -> ERAM"], inIdx: 0, outIdx: 0 },
+      { label: "ASR-9/11", tag: "Terminal PSR", duplex: false, desc: "Airport Surveillance Radar Models 9/11—short-range (60 NM) terminal primary radars feeding TRACON STARS.", media: "S-Band Radar -> Copper RS-422 CD-2 -> Sunhillo RICI -> Fiber", in: "Terminal primary skin & weather returns", out: "CD-2 -> RICI -> ASTERIX IP to STARS", check: "Verify 6-level weather channel, MTI clutter map, and RICI Ch A/B output.", route: ["tracon1", "asr2"], aircraftLink: true, pipe: ["ASR-9/11 CD-2", "Sunhillo RICI", "ASTERIX -> STARS"], inIdx: 0, outIdx: 0 },
+      { label: "ATCBI-5 & Mode S", tag: "1030/1090 MHz", duplex: true, desc: "Secondary surveillance beacon systems interrogating transponders for 4-digit squawk ID and altitude.", media: "1030 MHz Interrogation / 1090 MHz Reply -> RICI Serial/IP", in: "1030/1090 MHz transponder replies", out: "Squawk code & altitude via RICI", check: "Verify Sum/Difference/Control RF pattern and Mode S lockout.", route: ["tracon1", "vor", "artcc", "asr2"], aircraftLink: true, pipe: ["1030/1090 MHz", "ATCBI-5 / Mode S", "Squawk & Alt"], inIdx: 0, outIdx: 1 },
+      { label: "SAI", tag: "Surv Interface", duplex: false, desc: "Surveillance Automation Interface—standardizes and routes multi-sensor surveillance feeds into ATC automation.", media: "Serial/IP Protocol Adapter -> STARS / ERAM Front-End", in: "Radar, WAM & ADS-B sensor streams", out: "Conditioned surveillance data to STARS/ERAM", check: "Verify SAI message framing and ASTERIX category mapping.", route: ["tracon1", "artcc"], aircraftLink: false, pipe: ["Multi-Sensor Feeds", "SAI", "STARS / ERAM"], inIdx: 2, outIdx: 0 },
+      { label: "WAM", tag: "TDOA Tracks", duplex: false, desc: "Wide Area Multilateration—uses Time Difference of Arrival (TDOA) across distributed ground receivers for mountainous/offshore tracking.", media: "Distributed 1090 MHz Remote Units -> FTI IP -> Central Processor", in: "TDOA transponder pulses across ground sites", out: "High-update ASTERIX surveillance tracks", check: "Verify sub-nanosecond GPS/PTP time sync across all remote WAM sensors.", route: ["tracon1", "artcc", "space"], aircraftLink: true, pipe: ["TDOA Receivers", "WAM", "STARS / ERAM"], inIdx: 2, outIdx: 0 },
+      { label: "SMR Replacement", tag: "Surface Radar", future: true, duplex: false, desc: "Surface Movement Radar Replacement—next-generation solid-state surface radar replacing legacy ASDE-3 sensors.", media: "X/Ku-Band Solid-State Transceiver -> Fiber Ethernet", in: "Solid-state surface radar sweeps", out: "High-resolution runway/taxiway target plots", check: "Verify solid-state transceiver health and ASDE-X fusion input.", route: ["fss", "tower2"], aircraftLink: false, pipe: ["Surface Sweeps", "SMR [FUTURE]", "ATCT Surface Map"], inIdx: 2, outIdx: 2 }
+    ]
+  },
+  {
+    id: "weather",
+    name: "5. Weather",
+    color: "#fbbf24",
+    busProtocol: "METAR / SWIM Wx",
+    inputs: [
+      { title: "Doppler / S-Band", sub: "TDWR & NEXRAD Sweeps" },
+      { title: "Runway Sensors", sub: "ASOS & LLWAS Stations" },
+      { title: "GOES Wx SAT", sub: "Orbital Imagery" }
+    ],
+    outputs: [
+      { title: "Shear & Gust Alerts", sub: "STARS & ATCT Alarms" },
+      { title: "METAR & Voice", sub: "Automated Broadcast" },
+      { title: "SWIM Wx Mosaic", sub: "ARTCC / NOAA Feeds" }
+    ],
+    items: [
+      { label: "ASOS / AWOS", tag: "METAR", duplex: false, desc: "Automated Surface/Weather Observing Systems—reports airport wind, altimeter, temp, and ceiling.", media: "Field Sensor Bus -> Serial/IP Modem -> ATCT & VHF Voice", in: "Runway weather station sensors", out: "Automated voice & digital METARs", check: "Verify ceilometer laser, heated anemometer, and VHF broadcast audio.", route: ["fss", "space", "tower2"], aircraftLink: false, pipe: ["Runway Sensors", "ASOS / AWOS", "METAR & Voice"], inIdx: 1, outIdx: 1 },
+      { label: "CSS-Wx", tag: "SWIM Weather", duplex: false, desc: "Common Support Services-Weather—publishes standardized OGC/SWIM weather data products across the NAS.", media: "SWIM Enterprise IP (WXXM / GRIB2 over FTI/FENS)", in: "NOAA, NEXRAD, Wx SAT & model grids", out: "Enterprise SWIM weather feeds", check: "Confirm SWIM weather broker publication rate.", route: ["wxsat", "occ", "artcc", "aoc"], aircraftLink: false, pipe: ["NOAA / Wx SAT", "CSS-Wx", "SWIM Wx Enterprise"], inIdx: 2, outIdx: 2 },
+      { label: "ITWS", tag: "Terminal Wx", duplex: false, desc: "Integrated Terminal Weather System—fuses TDWR, NEXRAD, LLWAS, and ASOS into terminal weather products.", media: "FTI IP -> TRACON / ATCT Situation Displays", in: "TDWR, NEXRAD, LLWAS & ASOS feeds", out: "Fused terminal storm & shear products", check: "Verify ITWS product server ingest from TDWR and NEXRAD.", route: ["fss", "tracon1", "asr2", "tower2"], aircraftLink: false, pipe: ["TDWR + LLWAS", "ITWS", "TRACON / ATCT"], inIdx: 0, outIdx: 0 },
+      { label: "LLWAS", tag: "Gust Alert", duplex: false, desc: "Low-Level Wind Shear Alert System—anemometer network around runways detecting sudden wind shifts.", media: "UHF Telemetry / Fiber Poles -> ATCT Ribbon Display", in: "Perimeter anemometer wind data", out: "Immediate Tower wind shear alarms", check: "Check remote wind pole solar/battery voltage and radio link.", route: ["fss", "tower2"], aircraftLink: false, pipe: ["Perimeter Anemometers", "LLWAS", "ATCT Alarm"], inIdx: 1, outIdx: 0 },
+      { label: "NEXRAD", tag: "Wx Mosaic", duplex: false, desc: "Next-Generation Weather Radar—national S-band network tracking precipitation, storms, and severe weather.", media: "WSR-88D S-Band -> FTI Wideband IP -> NOAA / ARTCC", in: "Long-range S-band weather returns", out: "Weather mosaic to ARTCC & NOAA", check: "Verify WSR-88D RPG product generation and FTI circuit.", route: ["occ", "artcc", "aoc"], aircraftLink: true, pipe: ["S-Band Radar", "NEXRAD / NOAA", "ARTCC Mosaic"], inIdx: 0, outIdx: 2 },
+      { label: "RBDT", tag: "Wx Radar Data", duplex: false, desc: "Radar Based Data Terminal / weather radar distribution—routes processed weather radar products to ATC facilities.", media: "FTI Dedicated Data Circuit -> ATC Weather Displays", in: "Processed weather radar reflectivity", out: "Weather overlays to ARTCC / TRACON", check: "Verify weather radar data receiver line sync.", route: ["occ", "tracon1", "artcc"], aircraftLink: false, pipe: ["Wx Radar Feeds", "RBDT", "ATC Wx Displays"], inIdx: 0, outIdx: 2 },
+      { label: "TDWR", tag: "Wind Shear", duplex: false, desc: "Terminal Doppler Weather Radar—detects hazardous wind shear and microbursts near major airports.", media: "C-Band Klystron Radar -> FTI Fiber -> STARS / ATCT", in: "C-band Doppler sweeps near airport", out: "Wind shear alerts on STARS/ATCT", check: "Check C-band transmitter klystron current and scan strategy.", route: ["fss", "tracon1", "asr2", "tower2"], aircraftLink: true, pipe: ["Doppler Sweeps", "TDWR", "Wind Shear Alert"], inIdx: 0, outIdx: 0 },
+      { label: "WARP", tag: "En-Route Wx", duplex: false, desc: "Weather and Radar Processor—generates NEXRAD & Wx SAT mosaics displayed directly on ARTCC ERAM scopes.", media: "ARTCC LAN -> ERAM Weather Overlay Interface", in: "NEXRAD, GOES Wx SAT & NWS grids", out: "En-route weather mosaics on ERAM", check: "Verify NEXRAD mosaic latency into ERAM.", route: ["wxsat", "occ", "artcc"], aircraftLink: false, pipe: ["NEXRAD + Wx SAT", "WARP", "ERAM Wx Overlay"], inIdx: 2, outIdx: 2 },
+      { label: "TPOG", tag: "Terminal Wx", future: true, duplex: false, desc: "Terminal Precipitation on the Glass—future high-resolution weather radar overlay directly on STARS controller scopes.", media: "FENS High-Speed IP -> STARS Display Processor", in: "Next-gen phased-array/TDWR weather", out: "Direct precipitation overlay on STARS", check: "Validate 6-level precipitation overlay rendering on STARS.", route: ["tracon1", "asr2", "tower2"], aircraftLink: false, pipe: ["High-Res Wx Radar", "TPOG [FUTURE]", "STARS Glass Overlay"], inIdx: 0, outIdx: 0 }
+    ]
+  },
+  {
+    id: "entrants",
+    name: "6. New Entrants",
+    color: "#fb7185",
+    busProtocol: "LAANC / SDI / NSIC",
+    inputs: [
+      { title: "UAS / UTM Providers", sub: "Low-Alt Flight Requests" },
+      { title: "UAS Surveillance", sub: "Remote ID & Telemetry" },
+      { title: "Space Launch Range", sub: "Rocket Telemetry & Windows" }
+    ],
+    outputs: [
+      { title: "Automated Auth", sub: "Near-Real-Time UAS Grids" },
+      { title: "NAS Situational UI", sub: "Drone Telemetry Overlay" },
+      { title: "ERAM Hazard Zones", sub: "Dynamic Space Reroutes" }
+    ],
+    items: [
+      { label: "SDI", tag: "UAS Telemetry", duplex: false, desc: "Surveillance Data Integration—integrates unmanned aircraft telemetry and Remote ID into FAA situational displays.", media: "SWIM / UTM API Gateway -> FAA Situational Awareness UI", in: "UAS telemetry & Remote ID feeds", out: "Low-altitude drone awareness for ATC", check: "Confirm UTM telemetry stream authentication and update rate.", route: ["fss", "tracon1", "space"], aircraftLink: false, pipe: ["UAS Remote ID", "SDI", "ATC Situational UI"], inIdx: 1, outIdx: 1 },
+      { label: "LAANC", tag: "UAS Auth", duplex: true, desc: "Low Altitude Authorization and Notification Capability—automates near-real-time airspace authorizations for drone operators.", media: "USS Cloud API <-> FAA UASFM Grid Engine -> ATCT", in: "UAS operator flight requests & UASFM grids", out: "Automated low-altitude ATC authorizations", check: "Verify UAS Facility Map (UASFM) grid sync with ATCT.", route: ["fss", "tracon1", "aoc"], aircraftLink: false, pipe: ["Drone Operator", "LAANC", "Low-Alt Clearance"], inIdx: 0, outIdx: 0 },
+      { label: "NSIC", tag: "Launch Corridor", future: true, duplex: true, desc: "NAS Space Integration Capabilities—automates real-time rocket launch/re-entry hazard corridors with ERAM & TFMS.", media: "Space Range Telemetry -> FENS/SWIM -> ERAM & TFMS", in: "Space range telemetry & dynamic hazard envelopes", out: "Automated airspace activation & reroutes", check: "Validate dynamic Aircraft Hazard Area (AHA) feed to ERAM.", route: ["leo", "artcc", "aoc", "space"], aircraftLink: true, pipe: ["Launch Telemetry", "NSIC [FUTURE]", "ERAM / TFMS Reroutes"], inIdx: 2, outIdx: 2 }
+    ]
+  },
+  {
+    id: "safety",
+    name: "7. Safety",
+    color: "#f43f5e",
+    busProtocol: "ASIAS / OARS / RWSL",
+    inputs: [
+      { title: "De-ID Flight Logs", sub: "FOQA, ASAP & Radar" },
+      { title: "Ops Risk Reports", sub: "Loss of Sep & Events" },
+      { title: "ASDE-X Surface", sub: "Runway Occupancy Tracks" }
+    ],
+    outputs: [
+      { title: "System Risk Trends", sub: "National Safety Analytics" },
+      { title: "Corrective Actions", sub: "ATC Safety Assurance" },
+      { title: "Runway Status Lights", sub: "Direct Pilot LED Alerts" }
+    ],
+    items: [
+      { label: "OARS", tag: "Ops Risk", duplex: false, desc: "Operational Analysis and Reporting System—tracks and analyzes operational safety events across NAS facilities.", media: "FAA Intranet IP -> Safety Assurance Database", in: "Facility operational occurrence & separation logs", out: "Safety risk assessments & corrective actions", check: "Verify facility safety reporting portal connectivity.", route: ["occ", "artcc", "space"], aircraftLink: false, pipe: ["Facility Event Logs", "OARS", "Safety Assurance"], inIdx: 1, outIdx: 1 },
+      { label: "ASIAS", tag: "Safety Telemetry", duplex: false, desc: "Aviation Safety Information Analysis and Sharing—fuses airline FOQA/ASAP and FAA radar data to detect systemic safety trends.", media: "Encrypted SWIM / Airline Data Warehouse", in: "De-identified airline FOQA/ASAP & NAS radar data", out: "Proactive national safety alerts & mitigations", check: "Confirm de-identified radar replay archive ingestion.", route: ["occ", "artcc", "aoc", "space"], aircraftLink: false, pipe: ["FOQA + NAS Radar", "ASIAS", "Systemic Risk Trends"], inIdx: 0, outIdx: 0 },
+      { label: "ATAP", tag: "Audit & Perf", duplex: false, desc: "Air Traffic Safety Action / Audit & Performance—monitors controller operational performance and safety compliance.", media: "Internal Quality Assurance Network", in: "Operational quality assurance & audit records", out: "Targeted training & procedure refinements", check: "Verify radar/voice replay synchronization for QA review.", route: ["tracon1", "artcc", "occ"], aircraftLink: false, pipe: ["QA & Audit Records", "ATAP", "Ops Performance"], inIdx: 1, outIdx: 1 },
+      { label: "RWSL", tag: "Runway Lights", duplex: false, desc: "Runway Status Lights—automated in-pavement red LED warning lights driven directly by ASDE-X surface surveillance to prevent runway incursions.", media: "ASDE-X Processor -> Direct Fiber Vault -> In-Pavement LED Fixtures", in: "ASDE-X surface radar & MLAT runway tracks", out: "Direct visual stop/hold lights to pilots & vehicles", check: "Verify RWSL field lighting vault PLC link and < 1s actuation latency.", route: ["fss", "tower2"], aircraftLink: true, pipe: ["ASDE-X Surface Tracks", "RWSL", "In-Pavement Pilot LEDs"], inIdx: 2, outIdx: 2 }
+    ]
+  },
+  {
+    id: "enterprise",
+    name: "8. Enterprise Services",
+    color: "#2dd4bf",
+    busProtocol: "FTI / FENS • RMMS • 1PPS • SWIM",
+    inputs: [
+      { title: "Fiber / MW / SAT", sub: "National Telecom Trunks" },
+      { title: "BITE & GPS 1PPS", sub: "Site Alarms & Timing" },
+      { title: "ATC & Wx Feeds", sub: "ERAM / STARS / ASDE" }
+    ],
+    outputs: [
+      { title: "All NAS Facilities", sub: "Managed IP Transport" },
+      { title: "OCC / Tech Ops", sub: "Alarms & Stratum-1 Sync" },
+      { title: "Airlines / DoD / NAS", sub: "SWIM Pub/Sub Streams" }
+    ],
+    items: [
+      { label: "DNS", tag: "NAS Naming", duplex: true, desc: "Domain Name System—provides resilient enterprise IP address resolution across all FAA operational and administrative networks.", media: "Redundant Anycast DNS Appliances on FTI/FENS", in: "Facility & system name resolution queries", out: "Authenticated NAS IP routing endpoints", check: "Verify DNSSEC zone sync and primary/secondary resolver response.", route: ["occ", "artcc", "space"], aircraftLink: false, pipe: ["NAS IP Endpoints", "Enterprise DNS", "Routed IP Services"], inIdx: 0, outIdx: 0 },
+      { label: "FTI / FENS Sustainment", tag: "Fiber / MW / SAT", duplex: true, desc: "FAA Telecommunications Infrastructure transitioning to FAA Enterprise Network Services—redundant fiber, microwave, and GEO/LEO transport.", media: "SONET/DWDM Fiber, Microwave Radios & GEO/LEO VSAT", in: "Fiber, microwave & GEO/LEO satellite trunks", out: "Managed, redundant NAS operational transport", check: "Verify primary/diverse path failover (< 50 ms) and optical power.", route: ["geo", "leo", "occ", "artcc", "space"], aircraftLink: false, pipe: ["Fiber / MW / SAT", "FTI / FENS", "All NAS Facilities"], inIdx: 0, outIdx: 0 },
+      { label: "IESP", tag: "Enterprise Svcs", duplex: false, desc: "Integrated Enterprise Services Platform—provides shared hosting, security, and middleware for NAS enterprise applications.", media: "FAA Enterprise Data Center Blade/Virtual Infrastructure", in: "Enterprise application & security services", out: "Hosted shared services across NAS centers", check: "Check IESP hypervisor cluster health and firewall throughput.", route: ["artcc", "space"], aircraftLink: false, pipe: ["Shared Middleware", "IESP", "NAS Enterprise Apps"], inIdx: 0, outIdx: 0 },
+      { label: "NCR", tag: "Net Control", duplex: true, desc: "Network Control & Routing—manages dynamic circuit rerouting, QoS prioritization, and fault recovery across FTI/FENS.", media: "MPLS / SD-WAN Core Routers + NEMC Control Plane", in: "Circuit health & bandwidth telemetry", out: "Automated failover & prioritized ATC traffic", check: "Verify QoS DSCP markings for ASTERIX and ED-137 VoIP.", route: ["occ", "artcc", "space"], aircraftLink: false, pipe: ["Circuit Telemetry", "NCR", "Failover & QoS Routing"], inIdx: 0, outIdx: 0 },
+      { label: "NTP / PTP", tag: "GPS 1PPS Sync", duplex: false, desc: "Network & Precision Time Protocol—distributes Stratum-1 GPS timing across radars, RICI gateways, and ATC systems.", media: "GPS 1PPS Coax -> Stratum-1 Timeserver -> IEEE 1588 PTP / NTP", in: "GPS satellite 1PPS atomic clock timing", out: "Microsecond-synchronized timestamps across NAS", check: "Confirm Stratum-1 lock, zero leap-second offset, and RICI NTP sync.", route: ["gps", "tracon1", "vor", "artcc", "space"], aircraftLink: false, pipe: ["GPS 1PPS Clock", "NTP / PTP", "Radar & RICI Sync"], inIdx: 1, outIdx: 1 },
+      { label: "RMLS / RMMS", tag: "BITE Alarms", duplex: true, desc: "Remote Monitoring & Logging System—collects BITE alarms from RICI & radars (CARSR/ARSR/ASR) for the Service Center OCC.", media: "Copper RS-232 BITE -> RICI Maintenance IP -> OCC Console", in: "BITE serial/IP status from field sites", out: "OCC maintenance alarms & remote channel resets", check: "Verify RICI maintenance VLAN reachability and Ch A/B reset test.", route: ["occ", "vor", "artcc", "space"], aircraftLink: false, pipe: ["BITE -> RICI IP", "RMLS / RMMS", "Service Ctr OCC"], inIdx: 1, outIdx: 1 },
+      { label: "SFDPS", tag: "SWIM Flight", duplex: false, desc: "SWIM Flight Data Publication Service—publishes real-time en-route flight plans, tracks, and airspace data via SWIM.", media: "ERAM Interface -> SWIM NEMS Messaging Bus", in: "ERAM flight plans & en-route track updates", out: "Standardized SWIM flight feeds to NAS & AOCs", check: "Confirm SFDPS message publication rate from all 20 CONUS ARTCCs.", route: ["artcc", "aoc", "space"], aircraftLink: false, pipe: ["ERAM Flight Data", "SFDPS", "SWIM / Airlines"], inIdx: 2, outIdx: 2 },
+      { label: "STDDS", tag: "SWIM Surface", duplex: false, desc: "SWIM Terminal Data Distribution System—publishes ASDE-X surface movement, STARS, and RVR data over SWIM.", media: "Terminal SWIM Adapter -> FTI/FENS Enterprise Bus", in: "ASDE-X, STARS & terminal sensor feeds", out: "Standardized terminal data streams via SWIM", check: "Verify STDDS airport surface feed status and latency.", route: ["fss", "tracon1", "aoc", "tower2"], aircraftLink: false, pipe: ["ASDE-X / STARS", "STDDS", "SWIM / Airlines"], inIdx: 2, outIdx: 2 },
+      { label: "SWIM", tag: "Pub/Sub Bus", duplex: true, desc: "System Wide Information Management—enterprise SOA backbone publishing real-time flight, surface, and weather data across NAS.", media: "FTI/FENS Enterprise IP (JMS / AMQP / REST)", in: "ERAM, STARS, ASDE, and Wx feeds", out: "Standardized enterprise data streams", check: "Verify NEMS broker health and subscriber TLS certificates.", route: ["fss", "tracon1", "artcc", "aoc", "space", "tower2"], aircraftLink: false, pipe: ["ATC & Surface Feeds", "SWIM Enterprise", "Airlines / DoD / NAS"], inIdx: 2, outIdx: 2 }
+    ]
+  }
+];
+
+// Updates the animated 3-node signal pipeline & wiring details inside the right-hand inspector
+function updatePipelineUI(item, color) {
+  const pipeWrap = document.getElementById("flowPipeline");
+  const clearBtn = document.getElementById("clearFlowBtn");
+  const duplexPill = document.getElementById("duplexPill");
+  const wire1 = document.getElementById("pipeWire1");
+  const wire2 = document.getElementById("pipeWire2");
+
+  if (!item || !item.pipe) {
+    pipeWrap.classList.remove("visible");
+    clearBtn.classList.remove("visible");
+    return;
+  }
+
+  const isDuplex = !!item.duplex;
+  duplexPill.classList.toggle("visible", isDuplex);
+  wire1.classList.toggle("duplex", isDuplex);
+  wire2.classList.toggle("duplex", isDuplex);
+
+  document.getElementById("pipeSource").textContent = item.pipe[0];
+  const coreEl = document.getElementById("pipeCore");
+  coreEl.textContent = item.pipe[1];
+  coreEl.style.borderColor = color;
+  coreEl.style.background = color + "26";
+  document.getElementById("pipeDest").textContent = item.pipe[2];
+
+  document.getElementById("pipePulse1").style.background = color;
+  document.getElementById("pipePulse2").style.background = color;
+  document.getElementById("pipePulse1Rev").style.background = color;
+  document.getElementById("pipePulse2Rev").style.background = color;
+
+  pipeWrap.classList.add("visible");
+  clearBtn.classList.add("visible");
+}
+
+function setInspector(badge, title, desc, input, output, item = null, color = "#38bdf8", media = null, check = null) {
+  document.getElementById("inspBadge").textContent = badge;
+  document.getElementById("inspTitle").textContent = title;
+  document.getElementById("inspDesc").textContent = desc;
+  document.getElementById("inspIn").textContent = input;
+  document.getElementById("inspOut").textContent = output;
+  if (media) document.getElementById("inspMedia").textContent = media;
+  if (check) document.getElementById("inspCheck").textContent = check;
+  updatePipelineUI(item, color);
+}
+
+const domainRenderers = [];
+
+function clearSystemSelection() {
+  if (activeChipEl) {
+    activeChipEl.classList.remove("active");
+    activeChipEl.style.borderColor = "";
+    activeChipEl.style.boxShadow = "";
+    activeChipEl = null;
+  }
+  document.querySelectorAll(".domain-col").forEach(col => {
+    col.classList.remove("has-active");
+    col.style.borderColor = "";
+  });
+  selectedSystemFlow = null;
+  setInspector(
+    "ONSITE COMMS ARCHITECTURE",
+    "End-to-End Onsite Field-to-Facility Comms",
+    "Remote radar, radio, and weather shelters feed copper RS-232/RS-422 serial lines into a Sunhillo RICI gateway, converting legacy CD-2 & BITE streams into IP packets over FTI/FENS fiber to ATC facilities and the Service Center OCC.",
+    "Serial CD-2 radar targets (PSR/MSSR), serial BITE shelter alarms, GPS 1PPS timing, TDWR/ASOS weather, and RTR/RCAG VHF radio audio.",
+    "ASTERIX IP tracks & ED-137 VoIP to ATCT/TRACON/ARTCC scopes; segregated RMMS/RMLS telemetry & Ch A/B resets to OCC.",
+    { pipe: ["Field Sensors", "Sunhillo RICI", "FTI -> ATC / OCC"], duplex: true },
+    "#a78bfa",
+    "Copper RS-232 / RS-422 (DB-9 / DB-25 / Telco 66-block) -> Single-Mode Fiber SFP Ethernet & T1/IP FTI Access Circuits.",
+    "Verify RICI serial RX/TX LEDs, GPS 1PPS lock status, SFP optical link light, and confirm no BITE fault flags at the OCC console."
+  );
+}
+
+document.getElementById("clearFlowBtn").onclick = clearSystemSelection;
+
+function selectDomainSystem(dom, item, chipEl, colEl) {
+  if (selectedSystemFlow && selectedSystemFlow.domainId === dom.id && selectedSystemFlow.label === item.label) {
+    clearSystemSelection();
+    return;
+  }
+  if (activeChipEl) {
+    activeChipEl.classList.remove("active");
+    activeChipEl.style.borderColor = "";
+    activeChipEl.style.boxShadow = "";
+  }
+  document.querySelectorAll(".domain-col").forEach(c => {
+    c.classList.remove("has-active");
+    c.style.borderColor = "";
+  });
+
+  if (chipEl) {
+    chipEl.classList.add("active");
+    chipEl.style.borderColor = dom.color;
+    chipEl.style.boxShadow = `0 0 10px ${dom.color}66`;
+    activeChipEl = chipEl;
+  }
+  if (colEl) {
+    colEl.classList.add("has-active");
+    colEl.style.borderColor = dom.color;
+  }
+
+  selectedSystemFlow = {
+    domainId: dom.id,
+    label: item.label,
+    tag: item.tag || "DATA",
+    domain: dom.name,
+    color: dom.color,
+    route: item.route || [],
+    aircraftLink: !!item.aircraftLink,
+    duplex: !!item.duplex
+  };
+  setInspector(
+    dom.name.toUpperCase(),
+    item.label,
+    item.desc,
+    item.in,
+    item.out,
+    item,
+    dom.color,
+    item.media || "FTI / FENS Fiber & Facility IP LAN",
+    item.check || "Verify primary/standby link status and NTP/1PPS time synchronization."
+  );
+}
+
+function drawRoundedCardOn(targetCtx, x, y, w, h, color, title, sub, highlight = false, customGlow = null, isFuture = false) {
+  targetCtx.save();
+  if (customGlow) {
+    targetCtx.shadowColor = customGlow;
+    targetCtx.shadowBlur = 14;
+  }
+  targetCtx.fillStyle = highlight ? "#1e293b" : "#141f33";
+  targetCtx.strokeStyle = customGlow ? customGlow : (highlight ? "#f8fafc" : color);
+  targetCtx.lineWidth = (highlight || customGlow) ? 2.4 : 1.6;
+  targetCtx.beginPath();
+  targetCtx.roundRect(x, y, w, h, 8);
+  targetCtx.fill();
+  targetCtx.stroke();
+  targetCtx.shadowBlur = 0;
+
+  targetCtx.fillStyle = customGlow || color;
+  targetCtx.fillRect(x, y, w, 4);
+
+  targetCtx.fillStyle = "#f8fafc";
+  targetCtx.font = "bold 11.5px sans-serif";
+  targetCtx.fillText(title, x + 9, y + 20);
+
+  targetCtx.fillStyle = "#94a3b8";
+  targetCtx.font = "10px monospace";
+  targetCtx.fillText(sub, x + 9, y + 34);
+
+  if (isFuture) {
+    const badgeW = 42;
+    const bx = x + w - badgeW - 6;
+    const by = y + 7;
+    targetCtx.fillStyle = "#475569";
+    targetCtx.beginPath();
+    targetCtx.roundRect(bx, by, badgeW, 13, 3);
+    targetCtx.fill();
+    targetCtx.fillStyle = "#f8fafc";
+    targetCtx.font = "bold 8px sans-serif";
+    targetCtx.textAlign = "center";
+    targetCtx.fillText("FUTURE", bx + badgeW / 2, by + 9.5);
+    targetCtx.textAlign = "left";
+  }
+  targetCtx.restore();
+}
+
+function drawRoundedCard(x, y, w, h, color, title, sub, highlight = false, customGlow = null) {
+  drawRoundedCardOn(ctx, x, y, w, h, color, title, sub, highlight, customGlow, false);
+}
+
+// Clamps floating protocol pill strictly within open gutter bounds so it NEVER overlaps adjacent cards!
+function drawClampedPill(targetCtx, centerX, centerY, color, text, minX = -Infinity, maxX = Infinity) {
+  if (!text) return;
+  targetCtx.save();
+  targetCtx.font = "bold 9.5px monospace";
+  const padX = 8;
+  const pillW = targetCtx.measureText(text).width + padX * 2;
+  const pillH = 16;
+
+  let drawX = centerX - pillW / 2;
+  if (isFinite(minX) && isFinite(maxX)) {
+    const avail = maxX - minX;
+    if (pillW <= avail) {
+      drawX = Math.max(minX, Math.min(maxX - pillW, drawX));
+    } else {
+      drawX = minX + (avail - pillW) / 2;
+    }
+  }
+
+  targetCtx.fillStyle = "rgba(8, 14, 26, 0.96)";
+  targetCtx.strokeStyle = color;
+  targetCtx.lineWidth = 1.2;
+  targetCtx.beginPath();
+  targetCtx.roundRect(drawX, centerY - pillH / 2, pillW, pillH, 4);
+  targetCtx.fill();
+  targetCtx.stroke();
+
+  targetCtx.fillStyle = "#f8fafc";
+  targetCtx.textAlign = "center";
+  targetCtx.fillText(text, drawX + pillW / 2, centerY + 3.2);
+  targetCtx.restore();
+}
+
+function drawAnimatedSignalLineOn(targetCtx, x1, y1, x2, y2, color, offsetT, tagText = "", active = true, duplex = false, clampMinX = -Infinity, clampMaxX = Infinity) {
+  targetCtx.save();
+  targetCtx.strokeStyle = active ? (color + "bb") : (color + "33");
+  targetCtx.lineWidth = active ? 2.6 : 1.4;
+  targetCtx.beginPath();
+  targetCtx.moveTo(x1, y1);
+  targetCtx.lineTo(x2, y2);
+  targetCtx.stroke();
+
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const dist = Math.hypot(x2 - x1, y2 - y1);
+  const arrowDist = Math.max(0, dist - 7);
+  const ax = x1 + Math.cos(angle) * arrowDist;
+  const ay = y1 + Math.sin(angle) * arrowDist;
+  const headLen = active ? 8 : 6;
+  targetCtx.fillStyle = active ? color : (color + "66");
+  targetCtx.beginPath();
+  targetCtx.moveTo(ax, ay);
+  targetCtx.lineTo(ax - headLen * Math.cos(angle - Math.PI / 6), ay - headLen * Math.sin(angle - Math.PI / 6));
+  targetCtx.lineTo(ax - headLen * Math.cos(angle + Math.PI / 6), ay - headLen * Math.sin(angle + Math.PI / 6));
+  targetCtx.closePath();
+  targetCtx.fill();
+
+  if (duplex && dist > 20) {
+    const revAngle = angle + Math.PI;
+    const rx = x1 + Math.cos(angle) * 7;
+    const ry = y1 + Math.sin(angle) * 7;
+    targetCtx.beginPath();
+    targetCtx.moveTo(rx, ry);
+    targetCtx.lineTo(rx - headLen * Math.cos(revAngle - Math.PI / 6), ry - headLen * Math.sin(revAngle - Math.PI / 6));
+    targetCtx.lineTo(rx - headLen * Math.cos(revAngle + Math.PI / 6), ry - headLen * Math.sin(revAngle + Math.PI / 6));
+    targetCtx.closePath();
+    targetCtx.fill();
+  }
+
+  const px = x1 + (x2 - x1) * offsetT;
+  const py = y1 + (y2 - y1) * offsetT;
+  targetCtx.fillStyle = active ? color : (color + "99");
+  if (active) {
+    targetCtx.shadowColor = color;
+    targetCtx.shadowBlur = 10;
+  }
+  targetCtx.beginPath();
+  targetCtx.arc(px, py, active ? 4.4 : 3.1, 0, Math.PI * 2);
+  targetCtx.fill();
+
+  if (duplex) {
+    const revT = (1 - offsetT + 0.5) % 1;
+    const rpx = x1 + (x2 - x1) * revT;
+    const rpy = y1 + (y2 - y1) * revT;
+    targetCtx.beginPath();
+    targetCtx.arc(rpx, rpy, active ? 3.8 : 2.6, 0, Math.PI * 2);
+    targetCtx.fill();
+  }
+  targetCtx.shadowBlur = 0;
+
+  if (tagText && active) {
+    drawClampedPill(targetCtx, px, py - 14, color, tagText, clampMinX, clampMaxX);
+  }
+
+  targetCtx.restore();
+}
+
+function drawAnimatedSignalLine(x1, y1, x2, y2, color, offsetT, tagText = "", duplex = false, clampMinX = -Infinity, clampMaxX = Infinity) {
+  drawAnimatedSignalLineOn(ctx, x1, y1, x2, y2, color, offsetT, tagText, true, duplex, clampMinX, clampMaxX);
+}
+
+// Multi-segment orthogonal polyline conduit with moving packet & clamped gutter pill (zero card overlap!)
+function drawOrthogonalConduit(points, color, offsetT, tagText = "", active = true, duplex = false, badgeSegIdx = 0, clampMinX = -Infinity, clampMaxX = Infinity) {
+  ctx.save();
+  ctx.strokeStyle = active ? (color + "aa") : (color + "24");
+  ctx.lineWidth = active ? 2.6 : 1.5;
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i].x, points[i].y);
+  }
+  ctx.stroke();
+
+  // Compute segment lengths
+  const segs = [];
+  let totalLen = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    const dx = points[i + 1].x - points[i].x;
+    const dy = points[i + 1].y - points[i].y;
+    const len = Math.hypot(dx, dy);
+    segs.push({ p1: points[i], p2: points[i + 1], len, dx, dy });
+    totalLen += len;
+  }
+
+  // Destination arrowhead
+  const last = segs[segs.length - 1];
+  if (last && last.len > 4) {
+    const ang = Math.atan2(last.dy, last.dx);
+    const ax = last.p2.x;
+    const ay = last.p2.y;
+    const hl = active ? 8 : 6;
+    ctx.fillStyle = active ? color : (color + "55");
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax - hl * Math.cos(ang - Math.PI / 6), ay - hl * Math.sin(ang - Math.PI / 6));
+    ctx.lineTo(ax - hl * Math.cos(ang + Math.PI / 6), ay - hl * Math.sin(ang + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Reverse arrowhead if duplex
+  const first = segs[0];
+  if (duplex && first && first.len > 4) {
+    const revAng = Math.atan2(-first.dy, -first.dx);
+    const rx = first.p1.x;
+    const ry = first.p1.y;
+    const hl = active ? 8 : 6;
+    ctx.fillStyle = active ? color : (color + "55");
+    ctx.beginPath();
+    ctx.moveTo(rx, ry);
+    ctx.lineTo(rx - hl * Math.cos(revAng - Math.PI / 6), ry - hl * Math.sin(revAng - Math.PI / 6));
+    ctx.lineTo(rx - hl * Math.cos(revAng + Math.PI / 6), ry - hl * Math.sin(revAng + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function pointAtFraction(frac) {
+    let targetDist = frac * totalLen;
+    for (let i = 0; i < segs.length; i++) {
+      if (targetDist <= segs[i].len || i === segs.length - 1) {
+        const localT = segs[i].len > 0 ? Math.min(1, Math.max(0, targetDist / segs[i].len)) : 0;
+        return {
+          x: segs[i].p1.x + segs[i].dx * localT,
+          y: segs[i].p1.y + segs[i].dy * localT
+        };
+      }
+      targetDist -= segs[i].len;
+    }
+    return points[0];
+  }
+
+  const pkt = pointAtFraction(offsetT);
+  ctx.fillStyle = active ? color : (color + "77");
+  if (active) {
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+  }
+  ctx.beginPath();
+  ctx.arc(pkt.x, pkt.y, active ? 4.6 : 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (duplex) {
+    const revPkt = pointAtFraction((1 - offsetT + 0.5) % 1);
+    ctx.beginPath();
+    ctx.arc(revPkt.x, revPkt.y, active ? 4 : 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // Draw pill strictly centered on the designated open gutter segment
+  if (tagText && active && segs[badgeSegIdx]) {
+    const bSeg = segs[badgeSegIdx];
+    const midX = (bSeg.p1.x + bSeg.p2.x) / 2;
+    const midY = (bSeg.p1.y + bSeg.p2.y) / 2 - 14;
+    drawClampedPill(ctx, midX, midY, color, tagText, clampMinX, clampMaxX);
+  }
+
+  ctx.restore();
+}
+
+function drawAircraftIcon(targetCtx, x, y, angleRad = 0, scale = 1) {
+  targetCtx.save();
+  targetCtx.translate(x, y);
+  targetCtx.rotate(angleRad);
+  targetCtx.scale(scale, scale);
+
+  targetCtx.fillStyle = "#fbbf24";
+  targetCtx.shadowColor = "#fbbf24";
+  targetCtx.shadowBlur = 12;
+  targetCtx.beginPath();
+  targetCtx.moveTo(14, 0);
+  targetCtx.lineTo(4, -3);
+  targetCtx.lineTo(-4, -12);
+  targetCtx.lineTo(-7, -12);
+  targetCtx.lineTo(-3, -3);
+  targetCtx.lineTo(-11, -3);
+  targetCtx.lineTo(-14, -7);
+  targetCtx.lineTo(-16, -7);
+  targetCtx.lineTo(-14, 0);
+  targetCtx.lineTo(-16, 7);
+  targetCtx.lineTo(-14, 7);
+  targetCtx.lineTo(-11, 3);
+  targetCtx.lineTo(-3, 3);
+  targetCtx.lineTo(-7, 12);
+  targetCtx.lineTo(-4, 12);
+  targetCtx.lineTo(4, 3);
+  targetCtx.closePath();
+  targetCtx.fill();
+  targetCtx.restore();
+}
+
+// Build all 8 Animated Domain Models below
+const matrixGrid = document.getElementById("matrixGrid");
+
+domains.forEach((dom, domIdx) => {
+  const col = document.createElement("div");
+  col.className = "domain-col";
+
+  const headerBar = document.createElement("div");
+  headerBar.className = "domain-header-bar";
+  headerBar.innerHTML = `
+    <div class="domain-title-wrap" title="Click to highlight all ${dom.name} nodes on Tab 1 NAS map">
+      <span class="live-pulse-dot" style="background:${dom.color};box-shadow:0 0 8px ${dom.color};"></span>
+      <span class="domain-title" style="color:${dom.color};">${dom.name}</span>
+      <span class="domain-sub-badge">${dom.busProtocol}</span>
+    </div>
+    <button type="button" class="expand-dom-btn">Expand Model</button>
+  `;
+
+  const expandBtn = headerBar.querySelector(".expand-dom-btn");
+  expandBtn.onclick = () => {
+    const isExp = col.classList.toggle("expanded");
+    expandBtn.textContent = isExp ? "Compact View" : "Expand Model";
+  };
+
+  headerBar.querySelector(".domain-title-wrap").onclick = () => {
+    const mergedRoute = [...new Set(dom.items.flatMap(i => i.route || []))];
+    const hasAir = dom.items.some(i => i.aircraftLink);
+    const hasDuplex = dom.items.some(i => i.duplex);
+    if (activeChipEl) {
+      activeChipEl.classList.remove("active");
+      activeChipEl.style.borderColor = "";
+      activeChipEl.style.boxShadow = "";
+      activeChipEl = null;
+    }
+    document.querySelectorAll(".domain-col").forEach(c => {
+      c.classList.remove("has-active");
+      c.style.borderColor = "";
+    });
+    col.classList.add("has-active");
+    col.style.borderColor = dom.color;
+
+    selectedSystemFlow = {
+      domainId: dom.id,
+      label: `${dom.name} Domain Bus`,
+      tag: dom.busProtocol,
+      domain: dom.name,
+      color: dom.color,
+      route: mergedRoute,
+      aircraftLink: hasAir,
+      duplex: hasDuplex
+    };
+    setInspector(
+      `${dom.name.toUpperCase()} DOMAIN`,
+      `${dom.name} — Full Architecture Bus`,
+      `Aggregated live telemetry and operational signal flow across all ${dom.items.length} ${dom.name} systems routed via FTI/FENS & SWIM.`,
+      dom.inputs.map(i => `${i.title} (${i.sub})`).join("; "),
+      dom.outputs.map(o => `${o.title} (${o.sub})`).join("; "),
+      { pipe: [dom.inputs[0].title, dom.name, dom.outputs[0].title], duplex: hasDuplex },
+      dom.color,
+      `FTI / FENS Backbone & ${dom.busProtocol}`,
+      `Verify redundant ${dom.name} circuit health and SWIM/ASTERIX message flow.`
+    );
+  };
+
+  const useTwoCoreCols = dom.items.length > 9;
+  const rowsCount = useTwoCoreCols ? Math.ceil(dom.items.length / 2) : dom.items.length;
+  const rowH = 38;
+  const rowGap = 6;
+  const topPad = 36;
+  const bottomPad = 14;
+  const coreStackH = rowsCount * rowH + (rowsCount - 1) * rowGap;
+  const canvasH = Math.max(245, topPad + coreStackH + bottomPad);
+  const canvasW = 720;
+
+  const domCanvas = document.createElement("canvas");
+  domCanvas.className = "domain-canvas";
+  domCanvas.width = canvasW;
+  domCanvas.height = canvasH;
+  const dCtx = domCanvas.getContext("2d");
+
+  const chipsWrap = document.createElement("div");
+  chipsWrap.className = "sys-chips";
+  const chipMap = new Map();
+
+  dom.items.forEach(item => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip" + (item.future ? " future" : "");
+    chip.textContent = item.label;
+    chip.onclick = () => selectDomainSystem(dom, item, chip, col);
+    chipsWrap.appendChild(chip);
+    chipMap.set(item.label, chip);
+  });
+
+  col.appendChild(headerBar);
+  col.appendChild(domCanvas);
+  col.appendChild(chipsWrap);
+  matrixGrid.appendChild(col);
+
+  const inX = 14, inW = 154, inH = 52;
+  const outX = 552, outW = 154, outH = 52;
+  const usableH = canvasH - topPad - bottomPad;
+
+  const inNodes = dom.inputs.map((inp, idx) => {
+    const step = (usableH - inH) / Math.max(1, dom.inputs.length - 1);
+    return { ...inp, x: inX, y: topPad + idx * step, w: inW, h: inH };
+  });
+
+  const coreNodes = dom.items.map((item, idx) => {
+    const startY = topPad + (usableH - coreStackH) / 2;
+    if (useTwoCoreCols) {
+      const colIndex = idx % 2;
+      const rowIndex = Math.floor(idx / 2);
+      const cw = 156;
+      const cx = colIndex === 0 ? 196 : 368;
+      return {
+        item,
+        x: cx,
+        y: startY + rowIndex * (rowH + rowGap),
+        w: cw,
+        h: rowH
+      };
+    } else {
+      return {
+        item,
+        x: 234,
+        y: startY + idx * (rowH + rowGap),
+        w: 252,
+        h: rowH
+      };
+    }
+  });
+
+  const outNodes = dom.outputs.map((outp, idx) => {
+    const step = (usableH - outH) / Math.max(1, dom.outputs.length - 1);
+    return { ...outp, x: outX, y: topPad + idx * step, w: outW, h: outH };
+  });
+
+  let hoveredLabel = null;
+
+  domCanvas.addEventListener("mousemove", (e) => {
+    const rect = domCanvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (domCanvas.width / rect.width);
+    const my = (e.clientY - rect.top) * (domCanvas.height / rect.height);
+    const hit = coreNodes.find(n => mx >= n.x && mx <= n.x + n.w && my >= n.y && my <= n.y + n.h);
+    hoveredLabel = hit ? hit.item.label : null;
+    domCanvas.style.cursor = hit ? "pointer" : "default";
+  });
+
+  domCanvas.addEventListener("mouseleave", () => {
+    hoveredLabel = null;
+    domCanvas.style.cursor = "default";
+  });
+
+  domCanvas.addEventListener("click", (e) => {
+    const rect = domCanvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (domCanvas.width / rect.width);
+    const my = (e.clientY - rect.top) * (domCanvas.height / rect.height);
+    const hit = coreNodes.find(n => mx >= n.x && mx <= n.x + n.w && my >= n.y && my <= n.y + n.h);
+    if (hit) {
+      selectDomainSystem(dom, hit.item, chipMap.get(hit.item.label), col);
+    }
+  });
+
+  domainRenderers.push(() => {
+    dCtx.clearRect(0, 0, canvasW, canvasH);
+
+    dCtx.fillStyle = "#141f33";
+    dCtx.beginPath();
+    dCtx.roundRect(14, 8, canvasW - 28, 20, 4);
+    dCtx.fill();
+
+    dCtx.fillStyle = "#94a3b8";
+    dCtx.font = "bold 9.5px sans-serif";
+    dCtx.fillText("1. SOURCE / FIELD INPUTS", 22, 21);
+    dCtx.fillStyle = dom.color;
+    dCtx.textAlign = "center";
+    dCtx.fillText(`2. ${dom.name.toUpperCase()} SYSTEMS (CLICK NODE TO ROUTE)`, canvasW / 2, 21);
+    dCtx.fillStyle = "#94a3b8";
+    dCtx.textAlign = "right";
+    dCtx.fillText("3. OPERATIONAL OUTPUTS", canvasW - 22, 21);
+    dCtx.textAlign = "left";
+
+    const isDomainSelected = selectedSystemFlow && selectedSystemFlow.domainId === dom.id;
+    const selectedItemLabel = isDomainSelected ? selectedSystemFlow.label : null;
+    const isWholeDomainSelected = isDomainSelected && selectedItemLabel === `${dom.name} Domain Bus`;
+
+    const ambientIdx = Math.floor((flowTick * dom.items.length + domIdx * 0.7) % dom.items.length);
+
+    coreNodes.forEach((cn, idx) => {
+      const inp = inNodes[cn.item.inIdx % inNodes.length];
+      const outp = outNodes[cn.item.outIdx % outNodes.length];
+      const isItemSelected = isWholeDomainSelected || (selectedItemLabel === cn.item.label);
+      const isAmbientPulse = !isDomainSelected && idx === ambientIdx;
+      const lineActive = isItemSelected || isAmbientPulse;
+      const isDuplex = !!cn.item.duplex;
+
+      const phaseOffsetIn = (flowTick * (isItemSelected ? 1.35 : 0.95) + idx * 0.17 + domIdx * 0.11) % 1;
+      const phaseOffsetOut = (flowTick * (isItemSelected ? 1.35 : 0.95) + idx * 0.17 + domIdx * 0.11 + 0.5) % 1;
+
+      drawAnimatedSignalLineOn(
+        dCtx,
+        inp.x + inp.w,
+        inp.y + inp.h / 2,
+        cn.x,
+        cn.y + cn.h / 2,
+        dom.color,
+        phaseOffsetIn,
+        isItemSelected ? cn.item.tag : "",
+        lineActive,
+        isDuplex,
+        inp.x + inp.w + 4,
+        cn.x - 4
+      );
+
+      drawAnimatedSignalLineOn(
+        dCtx,
+        cn.x + cn.w,
+        cn.y + cn.h / 2,
+        outp.x,
+        outp.y + outp.h / 2,
+        dom.color,
+        phaseOffsetOut,
+        isItemSelected ? (isDuplex ? "DUPLEX" : "LIVE") : "",
+        lineActive,
+        isDuplex,
+        cn.x + cn.w + 4,
+        outp.x - 4
+      );
+    });
+
+    inNodes.forEach((inp, idx) => {
+      const fedSelected = coreNodes.some(cn =>
+        (isWholeDomainSelected || selectedItemLabel === cn.item.label) &&
+        (cn.item.inIdx % inNodes.length) === idx
+      );
+      drawRoundedCardOn(
+        dCtx, inp.x, inp.y, inp.w, inp.h,
+        "#38bdf8", inp.title, inp.sub,
+        fedSelected, fedSelected ? dom.color : null, false
+      );
+    });
+
+    coreNodes.forEach((cn, idx) => {
+      const isSelected = isWholeDomainSelected || (selectedItemLabel === cn.item.label);
+      const isHovered = hoveredLabel === cn.item.label;
+      const isAmbient = !isDomainSelected && idx === ambientIdx;
+      drawRoundedCardOn(
+        dCtx, cn.x, cn.y, cn.w, cn.h,
+        dom.color,
+        cn.item.label,
+        cn.item.tag,
+        isSelected || isHovered || isAmbient,
+        isSelected ? dom.color : (isHovered ? "#f8fafc" : null),
+        !!cn.item.future
+      );
+    });
+
+    outNodes.forEach((outp, idx) => {
+      const fedSelected = coreNodes.some(cn =>
+        (isWholeDomainSelected || selectedItemLabel === cn.item.label) &&
+        (cn.item.outIdx % outNodes.length) === idx
+      );
+      drawRoundedCardOn(
+        dCtx, outp.x, outp.y, outp.w, outp.h,
+        "#34d399", outp.title, outp.sub,
+        fedSelected, fedSelected ? dom.color : null, false
+      );
+    });
+  });
+});
+
+document.getElementById("expandAllBtn").onclick = () => {
+  document.querySelectorAll(".domain-col").forEach(col => {
+    col.classList.add("expanded");
+    const btn = col.querySelector(".expand-dom-btn");
+    if (btn) btn.textContent = "Compact View";
+  });
+};
+
+document.getElementById("collapseAllBtn").onclick = () => {
+  document.querySelectorAll(".domain-col").forEach(col => {
+    col.classList.remove("expanded");
+    const btn = col.querySelector(".expand-dom-btn");
+    if (btn) btn.textContent = "Expand Model";
+  });
+};
+
+function getNodeCenter(id) {
+  const sp = topSpaceNodes.find(n => n.id === id);
+  if (sp) return { x: sp.x + sp.w / 2, y: sp.y + sp.h, isTop: true };
+  const gr = groundOpsNodes.find(n => n.id === id);
+  if (gr) return { x: gr.x + gr.w / 2, y: gr.y, isTop: false };
+  return null;
+}
+
+// TAB 1: Full-Spectrum Flight Handoff (scaled cleanly to 1420x590 canvas)
+function renderTab1() {
+  hitboxes = [];
+  ctx.save();
+  ctx.scale(1420 / 960, 590 / 520);
+
+  const stageW = 228;
+  const gap = 8;
+  const startX = 12;
+  let currentStage = flightStages[0];
+
+  flightStages.forEach((st, idx) => {
+    const x = startX + idx * (stageW + gap);
+    const isCurrent = progress >= st.xRange[0] && progress <= st.xRange[1];
+    if (isCurrent) currentStage = st;
+    ctx.save();
+    ctx.fillStyle = isCurrent ? "rgba(37, 99, 235, 0.35)" : "#1e293b";
+    ctx.strokeStyle = isCurrent ? "#38bdf8" : "#334155";
+    ctx.lineWidth = isCurrent ? 2 : 1;
+    ctx.beginPath();
+    ctx.roundRect(x, 10, stageW, 50, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isCurrent ? "#38bdf8" : "#64748b";
+    ctx.font = "bold 9.5px monospace";
+    ctx.fillText(st.zoneLabel, x + 10, 26);
+
+    ctx.fillStyle = isCurrent ? "#f8fafc" : "#94a3b8";
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(st.name, x + 10, 44);
+    ctx.restore();
+
+    hitboxes.push({
+      x: x * (1420 / 960), y: 10 * (590 / 520), w: stageW * (1420 / 960), h: 50 * (590 / 520),
+      onClick: () => setInspector(st.fac, st.name, st.desc, st.input, st.output, null, "#38bdf8", st.media, st.check)
+    });
+  });
+
+  topSpaceNodes.forEach(s => {
+    const isRouteNode = selectedSystemFlow && selectedSystemFlow.route.includes(s.id);
+    drawRoundedCard(
+      s.x, s.y, s.w, s.h, s.color, s.title, s.sub,
+      isRouteNode,
+      isRouteNode ? selectedSystemFlow.color : null
+    );
+    hitboxes.push({
+      x: s.x * (1420 / 960), y: s.y * (590 / 520), w: s.w * (1420 / 960), h: s.h * (590 / 520),
+      onClick: () => setInspector("SPACE / SATELLITE", s.title, s.desc, s.input, s.output, null, s.color, s.media, s.check)
+    });
+  });
+
+  const busColor = selectedSystemFlow ? selectedSystemFlow.color : "#2dd4bf";
+  ctx.save();
+  ctx.fillStyle = "#0b172a";
+  ctx.strokeStyle = busColor;
+  ctx.lineWidth = selectedSystemFlow ? 2 : 1.4;
+  ctx.beginPath();
+  ctx.roundRect(12, ENTERPRISE_BUS_Y - 11, 936, 22, 6);
+  ctx.fill();
+  ctx.stroke();
+
+  const busPulseX = 24 + flowTick * 912;
+  ctx.fillStyle = busColor;
+  ctx.shadowColor = busColor;
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.roundRect(busPulseX - 18, ENTERPRISE_BUS_Y - 2, 36, 4, 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "bold 10px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("FTI / FENS & SWIM ENTERPRISE TRANSPORT BUS (FIBER • MICROWAVE • GEO/LEO BACKHAUL)", 480, ENTERPRISE_BUS_Y + 3.5);
+  ctx.textAlign = "left";
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle = "#334155";
+  ctx.fillRect(22, 294, 48, 5);
+  ctx.fillRect(890, 294, 48, 5);
+
+  ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  ctx.moveTo(45, 292);
+  ctx.quadraticCurveTo(480, 125, 915, 292);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.fillStyle = "rgba(251, 113, 133, 0.14)";
+  ctx.strokeStyle = "rgba(251, 113, 133, 0.45)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(118, 200, 102, 20, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#fb7185";
+  ctx.font = "bold 10px monospace";
+  ctx.fillText("[UAS / Low Alt]", 125, 213);
+
+  const t = progress;
+  const ax = (1 - t) * (1 - t) * 45 + 2 * (1 - t) * t * 480 + t * t * 915;
+  const ay = (1 - t) * (1 - t) * 292 + 2 * (1 - t) * t * 125 + t * t * 292;
+  const dx = 2 * (1 - t) * (480 - 45) + 2 * t * (915 - 480);
+  const dy = 2 * (1 - t) * (125 - 292) + 2 * t * (292 - 125);
+  const airAngle = Math.atan2(dy, dx);
+
+  if (selectedSystemFlow) {
+    const { route, color, aircraftLink, label, domain, tag, duplex } = selectedSystemFlow;
+    const pts = route.map(getNodeCenter).filter(Boolean);
+
+    pts.forEach((p, idx) => {
+      const busTargetY = p.isTop ? (ENTERPRISE_BUS_Y - 11) : (ENTERPRISE_BUS_Y + 11);
+      drawAnimatedSignalLine(
+        p.x, p.y, p.x, busTargetY,
+        color,
+        (flowTick + idx * 0.2) % 1,
+        idx === 0 ? tag : "",
+        duplex
+      );
+    });
+
+    if (aircraftLink) {
+      const airEndpoint = pts.find(p => !p.isTop) || pts[0];
+      if (airEndpoint) {
+        drawAnimatedSignalLine(
+          airEndpoint.x, airEndpoint.y, ax, ay,
+          color,
+          flowTick,
+          tag,
+          duplex
+        );
+      }
+    }
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.94)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(235, 124, 490, 25, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = "bold 11px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`ACTIVE DATA FLOW: ${label} (${domain})`, 480, 140);
+    ctx.textAlign = "left";
+  } else {
+    drawAnimatedSignalLine(142, 114, ax, ay, "#a78bfa", flowTick, "GPS L-BAND", false);
+
+    const geoPt = getNodeCenter("geo");
+    const carsrPt = getNodeCenter("vor");
+    const artccPt = getNodeCenter("artcc");
+    if (geoPt && carsrPt && artccPt) {
+      drawAnimatedSignalLine(geoPt.x, geoPt.y, geoPt.x, ENTERPRISE_BUS_Y - 11, "#38bdf8", (flowTick + 0.2) % 1, "FTI GEO BACKHAUL", true);
+      drawAnimatedSignalLine(carsrPt.x, ENTERPRISE_BUS_Y + 11, carsrPt.x, carsrPt.y, "#38bdf8", (flowTick + 0.5) % 1, "", true);
+      drawAnimatedSignalLine(artccPt.x, ENTERPRISE_BUS_Y + 11, artccPt.x, artccPt.y, "#38bdf8", (flowTick + 0.7) % 1, "", true);
+    }
+
+    const rfNode = progress < 0.35 ? getNodeCenter("rtr") : (progress < 0.76 ? getNodeCenter("artcc") : getNodeCenter("asr2"));
+    if (rfNode) {
+      drawAnimatedSignalLine(
+        rfNode.x, rfNode.y, ax, ay,
+        "#34d399",
+        (flowTick + 0.4) % 1,
+        progress < 0.35 ? "RTR VHF" : (progress < 0.76 ? "RCAG / CARSR" : "ASR-9/11"),
+        true
+      );
+    }
+  }
+
+  drawAircraftIcon(ctx, ax, ay, airAngle, 1.05);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(ax - 66, ay - 34, 132, 18, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 10px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(currentStage.fac, ax, ay - 22);
+  ctx.textAlign = "left";
+  ctx.restore();
+
+  ctx.fillStyle = "#166534";
+  ctx.beginPath();
+  ctx.roundRect(12, 342, 936, 20, 5);
+  ctx.fill();
+  ctx.fillStyle = "#dcfce7";
+  ctx.font = "bold 10.5px sans-serif";
+  ctx.fillText("NAS OPERATIONS & GROUND INFRASTRUCTURE (Click any facility, sensor, or animated domain node below)", 22, 356);
+
+  groundOpsNodes.forEach((g, i) => {
+    const activePhaseGround = Math.floor(progress * groundOpsNodes.length) === i;
+    const isRouteNode = selectedSystemFlow && selectedSystemFlow.route.includes(g.id);
+    const highlight = isRouteNode || (!selectedSystemFlow && activePhaseGround);
+    const glowColor = isRouteNode ? selectedSystemFlow.color : null;
+
+    drawRoundedCard(g.x, g.y, g.w, g.h, g.color, g.title, g.sub, highlight, glowColor);
+    ctx.fillStyle = isRouteNode ? selectedSystemFlow.color : (activePhaseGround ? "#34d399" : "#64748b");
+    ctx.font = "bold 8.5px monospace";
+    ctx.fillText(isRouteNode ? "FLOW NODE" : (activePhaseGround ? "ACTIVE LINK" : "FTI/FENS"), g.x + 7, g.y + 58);
+    hitboxes.push({
+      x: g.x * (1420 / 960), y: g.y * (590 / 520), w: g.w * (1420 / 960), h: g.h * (590 / 520),
+      onClick: () => setInspector("NAS OPERATIONS", g.title, g.desc, g.input, g.output, null, g.color, g.media, g.check)
+    });
+  });
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px sans-serif";
+  ctx.fillText("Handoff Flow: ATCT/ASDE -> TRACON (ASR-9/11) -> ARTCC (CARSR/ARSR-4/ADS-B/ATOP) -> TRACON -> ATCT | All connected via FTI/FENS & SWIM", 16, 488);
+  ctx.restore();
+}
+
+// TAB 2: Expanded 4-Column, 7-Node Onsite Comms & Radar-to-FTI Flow (1420x590, Zero Card Overlap!)
+function renderTab2() {
+  hitboxes = [];
+
+  // Subtle column zone headers at top
+  const zoneHeaders = [
+    { x: 24, w: 255, label: "FIELD SHELTER & SENSORS (COPPER / RF)", color: "#38bdf8" },
+    { x: 395, w: 255, label: "PROTOCOL CONVERSION GATEWAY", color: "#a78bfa" },
+    { x: 765, w: 255, label: "NATIONAL TELECOM WAN", color: "#2dd4bf" },
+    { x: 1135, w: 260, label: "ATC & MAINTENANCE DESTINATIONS", color: "#fbbf24" }
+  ];
+  zoneHeaders.forEach(z => {
+    ctx.save();
+    ctx.fillStyle = "#131c2e";
+    ctx.strokeStyle = "#243247";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(z.x, 12, z.w, 22, 5);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = z.color;
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(z.label, z.x + z.w / 2, 26.5);
+    ctx.restore();
+  });
+
+  // 7 Detailed Onsite Comms Cards across 4 wide columns (115px open gutters between every column!)
+  const cards = [
+    {
+      id: "c1", x: 24, y: 44, w: 255, h: 148, color: "#38bdf8",
+      title: "1. Radar Site (PSR & MSSR)", sub: "Primary Skin + Beacon Transponder",
+      sections: [
+        { type: "bullet", text: "• PSR: ASR-9/11, CARSR, ARSR-4" },
+        { type: "bullet", text: "• MSSR: Squawk ID & altitude" },
+        { type: "bullet", text: "• Output: Legacy Serial CD-2" },
+        { type: "bullet", text: "• Wiring: RS-232 / RS-422 Copper" }
+      ],
+      media: "Copper RS-232 / RS-422 (DB-9 / DB-25 / Telco 66-block) from radar digitizer.",
+      desc: "Primary (ASR-9/11, CARSR, ARSR-4) and Monopulse Secondary (MSSR) radar digitizers output legacy serial CD-2 target messages over copper RS-232/RS-422 pairs.",
+      input: "Primary RF skin returns & 1030/1090 MHz Mode S transponder replies.",
+      output: "Legacy serial CD-2 target plots over copper RS-232 / RS-422.",
+      check: "Check radar digitizer Ch A/B serial output, balanced RS-422 pair polarity, and shield ground.",
+      pipe: ["PSR / MSSR Digitizer", "Copper RS-422 CD-2", "Sunhillo RICI"],
+      duplex: false
+    },
+    {
+      id: "c2", x: 24, y: 204, w: 255, h: 148, color: "#34d399",
+      title: "2. Sat / GPS, Weather & Voice", sub: "Supporting NAS Telecom Feeds",
+      sections: [
+        { type: "bullet", text: "• GPS / ADS-B: 1PPS sync & position" },
+        { type: "bullet", text: "• Weather: TDWR & ASOS/AWOS" },
+        { type: "bullet", text: "• Voice: RTR / RCAG VHF Radios" },
+        { type: "bullet", text: "• Output: Serial & Native IP Circuits" }
+      ],
+      media: "GPS 1PPS Coax + 4-Wire E&M / ED-137 VoIP + TDWR/ASOS Serial/IP Links.",
+      desc: "Supporting field infrastructure supplies Stratum-1 GPS 1PPS timing, RTR/RCAG air-ground VHF/UHF voice, ADS-B squitter tracks, and TDWR/ASOS surface weather directly to FTI/FENS access circuits.",
+      input: "GNSS L-band timing, pilot VHF/UHF RF, 1090ES ADS-B, and runway weather sensors.",
+      output: "GPS 1PPS clock sync, conditioned voice trunks, and native IP weather/ADS-B feeds.",
+      check: "Verify GPS 1PPS lock on RICI/NTP, RTR/RCAG antenna VSWR < 1.5:1, and ASOS modem carrier.",
+      pipe: ["GPS / RTR / ASOS", "FTI / FENS Access", "ATC & RICI Timing"],
+      duplex: true
+    },
+    {
+      id: "c3", x: 24, y: 364, w: 255, h: 148, color: "#fbbf24",
+      title: "3. Local BITE & Telemetry", sub: "Equipment & Shelter Health",
+      sections: [
+        { type: "bullet", text: "• BITE: Built-In Test Equipment" },
+        { type: "bullet", text: "• Checks transmitters, power, HVAC" },
+        { type: "bullet", text: "• Output: Serial Alarm Telemetry" },
+        { type: "bullet", text: "• Wiring: RS-232 / RS-422 Copper" }
+      ],
+      media: "Copper RS-232 / RS-422 Alarm Bus + Dry-Contact Shelter Telemetry.",
+      desc: "Built-In Test Equipment (BITE) monitors radar transmitter klystron/solid-state modules, VSWR, UPS battery banks, generator transfer, and shelter HVAC temperatures.",
+      input: "Transmitter power/VSWR sensors, UPS/generator status, and shelter environmental probes.",
+      output: "Serial BITE & SAI/790 maintenance telemetry on copper RS-232/RS-422.",
+      check: "Inspect local BITE fault panel LEDs, shelter temperature alarms, and serial alarm cable.",
+      pipe: ["Shelter BITE Sensors", "Serial RS-232 BITE", "Sunhillo RICI"],
+      duplex: false
+    },
+    {
+      id: "c4", x: 395, y: 74, w: 255, h: 408, color: "#a78bfa",
+      title: "4. Sunhillo RICI Gateway", sub: "Serial-to-Fiber Protocol Converter",
+      sections: [
+        { type: "head", text: "IN (Copper Serial):" },
+        { type: "bullet", text: "• RS-232 / RS-422 DB-9/DB-25 Ports" },
+        { type: "bullet", text: "• Legacy CD-2 Radar Data" },
+        { type: "bullet", text: "• Serial BITE Shelter Telemetry" },
+        { type: "head", text: "CONVERSION:" },
+        { type: "bullet", text: "• Translates CD-2 -> ASTERIX IP" },
+        { type: "bullet", text: "• Wraps BITE -> RMMS IP packets" },
+        { type: "bullet", text: "• Syncs timestamps to GPS 1PPS" },
+        { type: "head", text: "OUT (Fiber Optic):" },
+        { type: "bullet", text: "• SFP Fiber / Ethernet IP Uplinks" }
+      ],
+      media: "DB-9 / DB-25 Copper Serial In -> Single-Mode LC SFP Fiber Optic Ethernet Out.",
+      desc: "The Sunhillo Radar Interface & Control Interface (RICI) bridges legacy copper serial radar and BITE ports into modern IP multicast/unicast packets over fiber optic Ethernet while maintaining strict logical separation.",
+      input: "Copper RS-232/RS-422 CD-2 radar streams, serial BITE alarms, and GPS 1PPS timing.",
+      output: "ASTERIX IP surveillance packets and segregated RMMS maintenance IP packets over Fiber.",
+      check: "Confirm RICI front-panel Serial RX/TX activity, 1PPS Sync LED solid green, and SFP link status.",
+      pipe: ["Copper CD-2 & BITE", "Sunhillo RICI", "ASTERIX & RMMS Fiber"],
+      duplex: true
+    },
+    {
+      id: "c5", x: 765, y: 94, w: 255, h: 378, color: "#38bdf8",
+      title: "5. FTI / FENS Telecom Backbone", sub: "FAA Fiber & Circuit Network",
+      sections: [
+        { type: "bullet", text: "• Fiber Optic & Microwave WAN" },
+        { type: "bullet", text: "• Dedicated FTI/FENS Access Circuits" },
+        { type: "head", text: "Separates Traffic Planes:" },
+        { type: "bullet", text: "  - Radar Surveillance (ASTERIX)" },
+        { type: "bullet", text: "  - Air-Ground Voice & Weather" },
+        { type: "bullet", text: "  - RMMS Maintenance Telemetry" },
+        { type: "bullet", text: "• Delivers to Right Facility" }
+      ],
+      media: "Dual-Homed Single-Mode Fiber, Microwave Radio & GEO/LEO Backup WAN.",
+      desc: "FAA Telecommunications Infrastructure (FTI) transitioning to FENS provides QoS-enforced, physically diverse WAN circuits separating mission-critical ATC surveillance/voice from maintenance telemetry.",
+      input: "ASTERIX IP, RMMS IP, ED-137 VoIP / T1 voice, ADS-B, and TDWR/ASOS weather circuits.",
+      output: "Dedicated, QoS-prioritized operational circuits to ATC facilities and RMMS circuits to OCC.",
+      check: "Check FTI/FENS access router BGP/MPLS interface status, optical dBm levels, and failover path.",
+      pipe: ["RICI & Field Circuits", "FTI / FENS WAN", "ATC Scopes & OCC"],
+      duplex: true
+    },
+    {
+      id: "c6a", x: 1135, y: 44, w: 260, h: 245, color: "#38bdf8",
+      title: "6A. ATC Facilities (Scopes)", sub: "ATCT • TRACON • ARTCC",
+      sections: [
+        { type: "bullet", text: "• ATCT (Tower): Runway & surface" },
+        { type: "bullet", text: "• TRACON (STARS): 5-60 NM radar" },
+        { type: "bullet", text: "• ARTCC (ERAM/MEARTS): En Route" },
+        { type: "bullet", text: "• Fuses ASTERIX + ADS-B + Wx" },
+        { type: "bullet", text: "• Connects Controller Voice Radio" }
+      ],
+      media: "Facility Dual-Fiber LAN -> STARS / ERAM / MEARTS & Voice Switch (LVSS/VCS).",
+      desc: "Operational air traffic control facilities ingest fused ASTERIX surveillance, ADS-B, weather overlays, and two-way RTR/RCAG voice circuits onto controller displays and headsets.",
+      input: "ASTERIX IP radar tracks, ADS-B CAT 021, TDWR/NEXRAD weather, and RTR/RCAG voice.",
+      output: "Live controller radar targets, weather alerts, and duplex pilot-controller voice.",
+      check: "Confirm STARS/ERAM radar input line active, zero dropped frames, and voice switch audio.",
+      pipe: ["FTI ASTERIX & Voice", "STARS / ERAM / VCS", "Controller Scopes"],
+      duplex: true
+    },
+    {
+      id: "c6b", x: 1135, y: 314, w: 260, h: 205, color: "#fbbf24",
+      title: "6B. Maintenance Center (OCC)", sub: "RMMS / RMLS Remote Monitoring",
+      sections: [
+        { type: "bullet", text: "• Receives BITE / RMMS Telemetry" },
+        { type: "bullet", text: "• Tracks Radar & Circuit Health" },
+        { type: "bullet", text: "• Alerts Techs to Site Alarms" },
+        { type: "bullet", text: "• Sends Remote Ch A/B Resets" }
+      ],
+      media: "Segregated Maintenance VLAN -> Service Center OCC RMLS / RMMS Workstations.",
+      desc: "The Service Center Operations Control Center (OCC) continuously logs BITE health telemetry and allows Tech Ops specialists to perform remote Channel A/B resets without interrupting live ATC radar data.",
+      input: "RMMS IP telemetry packets & BITE equipment alarms carried over FTI/FENS.",
+      output: "Real-time site health dashboards, technician dispatch tickets, and remote reset commands.",
+      check: "Verify OCC RMLS polling status, clear latched BITE alarms, and test remote reset command path.",
+      pipe: ["FTI RMMS VLAN", "OCC RMLS Console", "Remote Ch A/B Reset"],
+      duplex: true
+    }
+  ];
+
+  // 8 Orthogonal Circuit Paths with clamped badges strictly inside open 115px gutters & bottom corridor!
+  const circuits = [
+    {
+      id: "p_cd2", group: "surv", color: "#38bdf8", label: "CD-2 (RS-422)", duplex: false,
+      pts: [{ x: 279, y: 118 }, { x: 395, y: 118 }],
+      badgeSeg: 0, minX: 283, maxX: 391,
+      desc: "Legacy serial CD-2 radar target stream traveling over balanced copper RS-422 wiring from the radar digitizer into Sunhillo RICI Port 1.",
+      media: "Shielded Twisted-Pair Copper RS-422 (DB-9 / DB-25).",
+      input: "PSR (ASR/CARSR/ARSR) & MSSR target plots.",
+      output: "Serial CD-2 frames delivered to RICI UART serial buffer.",
+      check: "Verify RS-422 TX+/TX- differential voltage and RICI Port 1 RX LED blink."
+    },
+    {
+      id: "p_bite_ser", group: "bite", color: "#fbbf24", label: "BITE SERIAL", duplex: false,
+      pts: [{ x: 279, y: 425 }, { x: 395, y: 425 }],
+      badgeSeg: 0, minX: 283, maxX: 391,
+      desc: "Shelter Built-In Test Equipment (BITE) serial alarm telemetry carried over copper RS-232/RS-422 into Sunhillo RICI auxiliary serial port.",
+      media: "Copper RS-232 / RS-422 Serial Alarm Cable.",
+      input: "Transmitter, VSWR, power, and HVAC fault telemetry.",
+      output: "Serial BITE status frames ingested by RICI.",
+      check: "Verify BITE serial baud rate (9600/19200 bps) matches RICI port config."
+    },
+    {
+      id: "p_gps_wx_vhf", group: "voice", color: "#34d399", label: "GPS / WX / VHF", duplex: true,
+      // Routes cleanly down Gutter 1 (x=337) -> dedicated bottom corridor (y=548) -> up Gutter 2 (x=707) -> Card 5!
+      pts: [
+        { x: 279, y: 278 },
+        { x: 337, y: 278 },
+        { x: 337, y: 548 },
+        { x: 707, y: 548 },
+        { x: 707, y: 428 },
+        { x: 765, y: 428 }
+      ],
+      badgeSeg: 2, minX: 345, maxX: 700,
+      desc: "Supporting NAS field circuits—RTR/RCAG VHF/UHF voice trunks, TDWR/ASOS weather feeds, and GPS 1PPS/ADS-B circuits—routed directly onto dedicated FTI/FENS access ports.",
+      media: "FTI/FENS T1/IP Access Circuits, 4-Wire E&M / ED-137 VoIP, and GPS 1PPS Coax.",
+      input: "RTR/RCAG voice audio, TDWR/ASOS weather, and GPS/ADS-B data.",
+      output: "Conditioned FTI/FENS telecom circuits bound for ATC facilities.",
+      check: "Verify FTI access shelf channel status, voice dBm levels, and GPS 1PPS lock."
+    },
+    {
+      id: "p_asterix_ip", group: "surv", color: "#a78bfa", label: "ASTERIX IP", duplex: false,
+      pts: [{ x: 650, y: 205 }, { x: 765, y: 205 }],
+      badgeSeg: 0, minX: 654, maxX: 761,
+      desc: "Converted EUROCONTROL ASTERIX (CAT 001/002/034/048) IP multicast packets exiting the Sunhillo RICI fiber optic Ethernet uplink into the FTI/FENS router.",
+      media: "Single-Mode LC Fiber Optic Gigabit/Fast Ethernet (SFP).",
+      input: "RICI-translated CD-2 radar targets stamped with GPS 1PPS time.",
+      output: "ASTERIX IP packets routed across FTI/FENS operational VPN.",
+      check: "Confirm SFP optical Tx/Rx power and ASTERIX multicast group join on FTI router."
+    },
+    {
+      id: "p_rmms_ip", group: "bite", color: "#fbbf24", label: "RMMS IP", duplex: true,
+      pts: [{ x: 650, y: 345 }, { x: 765, y: 345 }],
+      badgeSeg: 0, minX: 654, maxX: 761,
+      desc: "Segregated Remote Maintenance Monitoring System (RMMS) IP packets carrying BITE health data and remote reset commands between RICI and FTI/FENS.",
+      media: "Single-Mode Fiber Ethernet (Segregated Maintenance VLAN).",
+      input: "RICI-encapsulated BITE telemetry & OCC remote control commands.",
+      output: "Isolated maintenance IP traffic separated from live ATC radar.",
+      check: "Ping RICI management IP from OCC maintenance VLAN and verify SNMP traps."
+    },
+    {
+      id: "p_atc_ast", group: "surv", color: "#38bdf8", label: "ASTERIX", duplex: false,
+      pts: [{ x: 1020, y: 145 }, { x: 1135, y: 145 }],
+      badgeSeg: 0, minX: 1024, maxX: 1131,
+      desc: "Dedicated high-priority FTI/FENS surveillance delivery circuit feeding ASTERIX IP radar tracks into TRACON STARS and ARTCC ERAM/MEARTS processors.",
+      media: "Dual-Homed Facility Fiber Trunk -> ATC Radar LAN.",
+      input: "FTI/FENS prioritized surveillance IP stream.",
+      output: "Real-time aircraft target plots on controller scopes.",
+      check: "Confirm zero packet loss and < 100 ms end-to-end radar latency at ATC facility."
+    },
+    {
+      id: "p_atc_vwx", group: "voice", color: "#fb7185", label: "VOICE / WX", duplex: true,
+      pts: [{ x: 1020, y: 235 }, { x: 1135, y: 235 }],
+      badgeSeg: 0, minX: 1024, maxX: 1131,
+      desc: "Duplex air-ground radio voice circuits (to LVSS/VCS controller headsets) and terminal/en-route weather feeds delivered to ATCT, TRACON, and ARTCC.",
+      media: "FTI/FENS VoIP / TDM Voice Trunks & Weather Data Circuits.",
+      input: "RTR/RCAG pilot voice, controller PTT audio, and TDWR/NEXRAD/ASOS feeds.",
+      output: "Controller headset audio and scope weather overlays.",
+      check: "Verify voice switch trunk status and weather overlay updates on STARS/ERAM."
+    },
+    {
+      id: "p_occ_bite", group: "bite", color: "#fbbf24", label: "BITE HEALTH", duplex: true,
+      pts: [{ x: 1020, y: 398 }, { x: 1135, y: 398 }],
+      badgeSeg: 0, minX: 1024, maxX: 1131,
+      desc: "Maintenance telemetry delivery circuit routing RMMS/BITE alarms into the Service Center OCC and carrying remote Channel A/B reset commands back to the site.",
+      media: "FTI/FENS Maintenance Circuit -> OCC RMLS/RMMS Server.",
+      input: "RMMS IP telemetry packets from field RICI gateways.",
+      output: "OCC alarm notifications and remote equipment reset commands.",
+      check: "Verify OCC RMLS alarm workstation updates and remote reset authorization."
+    }
+  ];
+
+  // Draw bottom corridor guide label
+  ctx.save();
+  ctx.fillStyle = "rgba(52, 211, 153, 0.08)";
+  ctx.strokeStyle = "rgba(52, 211, 153, 0.25)";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.roundRect(322, 530, 400, 32, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#6ee7b7";
+  ctx.font = "bold 9.5px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("DEDICATED DIRECT TELECOM BYPASS CORRIDOR (GPS 1PPS / WX / RTR-RCAG VOICE -> FTI/FENS)", 522, 560);
+  ctx.restore();
+
+  // Draw all 8 orthogonal circuits
+  circuits.forEach((c, idx) => {
+    const isActive = onsiteFilter === "all" || onsiteFilter === c.group;
+    drawOrthogonalConduit(
+      c.pts,
+      c.color,
+      (flowTick + idx * 0.13) % 1,
+      c.label,
+      isActive,
+      c.duplex,
+      c.badgeSeg,
+      c.minX,
+      c.maxX
+    );
+
+    // Add click hitbox on the badge gutter segment
+    const bSeg = c.pts[c.badgeSeg];
+    if (bSeg) {
+      const mx = (bSeg.p1 ? bSeg.p1.x : bSeg.x);
+      const segP1 = c.pts[c.badgeSeg];
+      const segP2 = c.pts[c.badgeSeg + 1];
+      const cx = (segP1.x + segP2.x) / 2;
+      const cy = (segP1.y + segP2.y) / 2 - 12;
+      hitboxes.push({
+        x: cx - 50, y: cy - 14, w: 100, h: 28,
+        onClick: () => setInspector(
+          "ONSITE CIRCUIT PATH",
+          `Circuit: ${c.label}`,
+          c.desc,
+          c.input,
+          c.output,
+          { pipe: [c.label, "FTI / RICI Path", c.duplex ? "Duplex Link" : "Simplex Link"], duplex: c.duplex },
+          c.color,
+          c.media,
+          c.check
+        )
+      });
+    }
+  });
+
+  // Render all 7 detailed onsite cards
+  cards.forEach(card => {
+    const isHighlighted =
+      (onsiteFilter === "surv" && (card.id === "c1" || card.id === "c4" || card.id === "c5" || card.id === "c6a")) ||
+      (onsiteFilter === "voice" && (card.id === "c2" || card.id === "c5" || card.id === "c6a")) ||
+      (onsiteFilter === "bite" && (card.id === "c3" || card.id === "c4" || card.id === "c5" || card.id === "c6b"));
+
+    drawRoundedCard(card.x, card.y, card.w, card.h, card.color, card.title, card.sub, isHighlighted, isHighlighted ? card.color : null);
+
+    ctx.save();
+    let curY = card.y + 54;
+    card.sections.forEach(sec => {
+      if (sec.type === "head") {
+        curY += 3;
+        ctx.fillStyle = card.color;
+        ctx.font = "bold 10.5px sans-serif";
+        ctx.fillText(sec.text, card.x + 11, curY);
+        curY += 16;
+      } else {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "11px monospace";
+        ctx.fillText(sec.text, card.x + 11, curY);
+        curY += 18;
+      }
+    });
+    ctx.restore();
+
+    hitboxes.push({
+      x: card.x, y: card.y, w: card.w, h: card.h,
+      onClick: () => setInspector(
+        "ONSITE EQUIPMENT NODE",
+        card.title,
+        card.desc,
+        card.input,
+        card.output,
+        { pipe: card.pipe, duplex: card.duplex },
+        card.color,
+        card.media,
+        card.check
+      )
+    });
+  });
+
+  // Port connection dots on card borders for crisp engineering schematic clarity
+  const portDots = [
+    { x: 279, y: 118, c: "#38bdf8" }, { x: 395, y: 118, c: "#38bdf8" },
+    { x: 279, y: 278, c: "#34d399" }, { x: 765, y: 428, c: "#34d399" },
+    { x: 279, y: 425, c: "#fbbf24" }, { x: 395, y: 425, c: "#fbbf24" },
+    { x: 650, y: 205, c: "#a78bfa" }, { x: 765, y: 205, c: "#a78bfa" },
+    { x: 650, y: 345, c: "#fbbf24" }, { x: 765, y: 345, c: "#fbbf24" },
+    { x: 1020, y: 145, c: "#38bdf8" }, { x: 1135, y: 145, c: "#38bdf8" },
+    { x: 1020, y: 235, c: "#fb7185" }, { x: 1135, y: 235, c: "#fb7185" },
+    { x: 1020, y: 398, c: "#fbbf24" }, { x: 1135, y: 398, c: "#fbbf24" }
+  ];
+  portDots.forEach(p => {
+    ctx.fillStyle = p.c;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+function drawWrappedText(targetCtx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(" ");
+  let line = "";
+  let curY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    const metrics = targetCtx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      targetCtx.fillText(line.trim(), x, curY);
+      line = words[n] + " ";
+      curY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  targetCtx.fillText(line.trim(), x, curY);
+}
+
+// TAB 3: 5-Stage Facility Handoff (scaled cleanly to 1420x590 canvas)
+function renderTab3() {
+  hitboxes = [];
+  ctx.save();
+  ctx.scale(1420 / 960, 590 / 520);
+
+  const colW = 182;
+  const gap = 6;
+  const startX = 12;
+
+  let activeColIdx = 0;
+  fiveHandoffStages.forEach((st, idx) => {
+    if (progress >= st.range[0] && progress <= st.range[1]) {
+      activeColIdx = idx;
+    }
+  });
+
+  fiveHandoffStages.forEach((st, idx) => {
+    const x = startX + idx * (colW + gap);
+    const isCurrent = idx === activeColIdx;
+
+    ctx.save();
+    ctx.fillStyle = isCurrent ? st.bgTint : "rgba(30, 41, 59, 0.45)";
+    ctx.strokeStyle = isCurrent ? st.color : "#334155";
+    ctx.lineWidth = isCurrent ? 2 : 1;
+    ctx.beginPath();
+    ctx.roundRect(x, 12, colW, 488, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = st.color;
+    ctx.beginPath();
+    ctx.roundRect(x, 12, colW, 32, [8, 8, 0, 0]);
+    ctx.fill();
+
+    ctx.fillStyle = "#0b1120";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(st.zone, x + colW / 2, 33);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = isCurrent ? "#f8fafc" : "#cbd5e1";
+    ctx.font = "11px sans-serif";
+    drawWrappedText(ctx, st.summary, x + 10, 62, colW - 20, 15);
+    ctx.restore();
+
+    hitboxes.push({
+      x: x * (1420 / 960), y: 12 * (590 / 520), w: colW * (1420 / 960), h: 488 * (590 / 520),
+      onClick: () => setInspector(`STAGE ${idx + 1}: ${st.zone}`, st.role, st.summary, st.input, st.output, null, st.color, st.media, st.check)
+    });
+  });
+
+  const z3Nodes = [
+    { x: 32, y: 148, w: 142, h: 40, color: "#a78bfa", title: "GPS Satellite", sub: "GNSS Nav & Sync", colIdx: 0 },
+    { x: 786, y: 148, w: 142, h: 40, color: "#38bdf8", title: "Oceanic SATCOM", sub: "Inmarsat / Iridium", colIdx: 4 },
+    { x: 32, y: 352, w: 142, h: 48, color: "#38bdf8", title: "Control Tower", sub: "ATCT & ASDE-X", colIdx: 0 },
+    { x: 220, y: 402, w: 142, h: 48, color: "#fbbf24", title: "TRACON & Wx", sub: "STARS & TDWR", colIdx: 1 },
+    { x: 408, y: 342, w: 144, h: 48, color: "#34d399", title: "ARTCC (ERAM)", sub: "CARSR / ARSR-4", colIdx: 2 },
+    { x: 408, y: 418, w: 144, h: 48, color: "#34d399", title: "Voice Comm Tower", sub: "RCAG VHF / UHF", colIdx: 2 },
+    { x: 598, y: 402, w: 142, h: 48, color: "#fbbf24", title: "Arrival TRACON", sub: "STARS Approach", colIdx: 3 },
+    { x: 760, y: 342, w: 168, h: 48, color: "#a78bfa", title: "Sat Surveillance", sub: "ADS-B / WAM", colIdx: 3 },
+    { x: 786, y: 418, w: 142, h: 48, color: "#38bdf8", title: "Control Tower", sub: "Landing & Gate", colIdx: 4 }
+  ];
+
+  ctx.save();
+  ctx.strokeStyle = "#f8fafc";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 7]);
+  ctx.beginPath();
+  ctx.moveTo(65, 320);
+  ctx.quadraticCurveTo(480, 178, 895, 320);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const t = progress;
+  const ax = (1 - t) * (1 - t) * 65 + 2 * (1 - t) * t * 480 + t * t * 895;
+  const ay = (1 - t) * (1 - t) * 320 + 2 * (1 - t) * t * 178 + t * t * 320;
+  const dx = 2 * (1 - t) * (480 - 65) + 2 * t * (895 - 480);
+  const dy = 2 * (1 - t) * (178 - 320) + 2 * t * (320 - 178);
+  const airAngle = Math.atan2(dy, dx);
+
+  if (activeColIdx === 0) {
+    drawAnimatedSignalLine(103, 188, ax, ay, "#a78bfa", flowTick, "GPS", false);
+    drawAnimatedSignalLine(103, 352, ax, ay, "#38bdf8", (flowTick + 0.4) % 1, "RTR VHF", true);
+  } else if (activeColIdx === 1) {
+    drawAnimatedSignalLine(291, 402, ax, ay, "#fbbf24", flowTick, "ASR / TDWR", true);
+  } else if (activeColIdx === 2) {
+    drawAnimatedSignalLine(480, 342, ax, ay, "#34d399", flowTick, "CARSR / ADS-B", false);
+    drawAnimatedSignalLine(480, 418, ax, ay, "#34d399", (flowTick + 0.5) % 1, "RCAG VOICE", true);
+  } else if (activeColIdx === 3) {
+    drawAnimatedSignalLine(669, 402, ax, ay, "#fbbf24", flowTick, "STARS SEQ", true);
+    drawAnimatedSignalLine(844, 342, ax, ay, "#a78bfa", (flowTick + 0.5) % 1, "ADS-B", false);
+  } else {
+    drawAnimatedSignalLine(857, 188, ax, ay, "#38bdf8", flowTick, "SATCOM", true);
+    drawAnimatedSignalLine(857, 418, ax, ay, "#38bdf8", (flowTick + 0.5) % 1, "ATCT LAND", true);
+  }
+
+  z3Nodes.forEach(n => {
+    const isLit = n.colIdx === activeColIdx;
+    drawRoundedCard(n.x, n.y, n.w, n.h, n.color, n.title, n.sub, isLit, isLit ? n.color : null);
+  });
+
+  drawAircraftIcon(ctx, ax, ay, airAngle, 1.15);
+
+  const curZ = fiveHandoffStages[activeColIdx];
+  ctx.fillStyle = "#0f172a";
+  ctx.strokeStyle = curZ.color;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(ax - 64, ay - 35, 128, 18, 4);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = curZ.color;
+  ctx.font = "bold 10px monospace";
+  ctx.textAlign = "center";
+  ctx.fillText(curZ.zone, ax, ay - 23);
+  ctx.textAlign = "left";
+  ctx.restore();
+  ctx.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (playing) {
+    flowTick = (flowTick + 0.013) % 1;
+    progress = (progress + 0.0014) % 1;
+  }
+  if (activeTab === 1) renderTab1();
+  if (activeTab === 2) renderTab2();
+  if (activeTab === 3) renderTab3();
+
+  for (let i = 0; i < domainRenderers.length; i++) {
+    domainRenderers[i]();
+  }
+
+  requestAnimationFrame(render);
+}
+
+canvas.addEventListener("click", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+  const hit = hitboxes.find(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
+  if (hit && hit.onClick) hit.onClick();
+});
+
+function switchTab(tabNum) {
+  activeTab = tabNum;
+  document.getElementById("tab1").classList.toggle("active", tabNum === 1);
+  document.getElementById("tab2").classList.toggle("active", tabNum === 2);
+  document.getElementById("tab3").classList.toggle("active", tabNum === 3);
+  document.getElementById("tab2FilterBar").classList.toggle("visible", tabNum === 2);
+  if (tabNum === 2) {
+    clearSystemSelection();
+  }
+}
+
+document.getElementById("tab1").onclick = () => switchTab(1);
+document.getElementById("tab2").onclick = () => switchTab(2);
+document.getElementById("tab3").onclick = () => switchTab(3);
+document.getElementById("jumpOnsiteBtn").onclick = () => switchTab(2);
+
+document.querySelectorAll(".flt-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".flt-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    onsiteFilter = btn.dataset.flt;
+  };
+});
+
+document.getElementById("playBtn").onclick = (e) => {
+  playing = !playing;
+  e.target.textContent = playing ? "Pause" : "Play";
+};
+document.getElementById("stepBtn").onclick = () => {
+  playing = false;
+  document.getElementById("playBtn").textContent = "Play";
+  progress = (progress + 0.20) % 1;
+};
+document.getElementById("resetBtn").onclick = () => { progress = 0.05; };
+document.getElementById("glossaryBtn").onclick = () => document.getElementById("glossaryModal").classList.add("open");
+document.getElementById("closeGlossary").onclick = () => document.getElementById("glossaryModal").classList.remove("open");
+
+window.onload = function () {
+  render();
+};
+</script>
+</body>
+</html>
